@@ -47,9 +47,3 @@ A single node, by hand:
 python -m chord.node --port 7400                         # creates a ring
 python -m chord.node --port 7401 --join 127.0.0.1:7400   # joins it
 ```
-
-## Test
-
-```sh
-python -m unittest discover -s tests
-```
