@@ -1,5 +1,4 @@
-# The group works on Windows and Linux: store LF, and keep LF on checkout for
-# files that Unix tools read (make and sh reject CRLF).
+# Keep the project working on both Windows and Linux.
 * text=auto
 Makefile text eol=lf
 *.sh text eol=lf
