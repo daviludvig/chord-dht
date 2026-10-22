@@ -20,30 +20,30 @@ Python 3.10 or later. Nothing to install.
 
 ```sh
 # a ring of eight nodes on 127.0.0.1:7400..7407, in the background
-python scripts/ring.py up 8
+python3 scripts/ring.py up 8
 
 # the ring as the nodes see it
-python -m chord.cli ring
+python3 -m chord.cli ring
 
 # store and read a key; get shows what every replica answered
-python -m chord.cli put greeting '"hello"'
-python -m chord.cli get greeting
-python -m chord.cli lookup greeting
+python3 -m chord.cli put greeting '"hello"'
+python3 -m chord.cli get greeting
+python3 -m chord.cli lookup greeting
 
 # the example application
-python -m app.library index app/papers.json
-python -m app.library search byzantine fault
+python3 -m app.library index app/papers.json
+python3 -m app.library search byzantine fault
 
 # crash the owner of kw:byzantine (node 128) and search again
-python scripts/ring.py kill 7404
-python -m app.library search byzantine fault
+python3 scripts/ring.py kill 7404
+python3 -m app.library search byzantine fault
 
-python scripts/ring.py down
+python3 scripts/ring.py down
 ```
 
 A single node, by hand:
 
 ```sh
-python -m chord.node --port 7400                         # creates a ring
-python -m chord.node --port 7401 --join 127.0.0.1:7400   # joins it
+python3 -m chord.node --port 7400                         # creates a ring
+python3 -m chord.node --port 7401 --join 127.0.0.1:7400   # joins it
 ```

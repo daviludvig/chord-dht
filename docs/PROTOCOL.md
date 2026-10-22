@@ -743,7 +743,7 @@ library only.
 ### 12.1 Node
 
 ```
-python -m chord.node [--host 127.0.0.1] [--port 7400] [--join HOST:PORT] [--id N] [--verbose]
+python3 -m chord.node [--host 127.0.0.1] [--port 7400] [--join HOST:PORT] [--id N] [--verbose]
 ```
 
 Without `--join` it creates a ring (§7.1). Exit status 2 on a usage error, an id
@@ -752,12 +752,12 @@ collision or a version mismatch.
 ### 12.2 Client
 
 ```
-python -m chord.cli [--node HOST:PORT] lookup KEY
-python -m chord.cli [--node HOST:PORT] put KEY VALUE      # VALUE parsed as JSON, else taken as a string
-python -m chord.cli [--node HOST:PORT] add KEY MEMBER
-python -m chord.cli [--node HOST:PORT] get KEY
-python -m chord.cli [--node HOST:PORT] ring
-python -m chord.cli [--node HOST:PORT] state [--keys]
+python3 -m chord.cli [--node HOST:PORT] lookup KEY
+python3 -m chord.cli [--node HOST:PORT] put KEY VALUE      # VALUE parsed as JSON, else taken as a string
+python3 -m chord.cli [--node HOST:PORT] add KEY MEMBER
+python3 -m chord.cli [--node HOST:PORT] get KEY
+python3 -m chord.cli [--node HOST:PORT] ring
+python3 -m chord.cli [--node HOST:PORT] state [--keys]
 ```
 
 `--node` defaults to `127.0.0.1:7400` and may be repeated for more bootstrap
@@ -766,19 +766,19 @@ addresses.
 ### 12.3 Application
 
 ```
-python -m app.library [--node HOST:PORT] index FILE.json
-python -m app.library [--node HOST:PORT] search TERM [TERM ...]
-python -m app.library [--node HOST:PORT] show DOC_ID
+python3 -m app.library [--node HOST:PORT] index FILE.json
+python3 -m app.library [--node HOST:PORT] search TERM [TERM ...]
+python3 -m app.library [--node HOST:PORT] show DOC_ID
 ```
 
 ### 12.4 Ring launcher
 
 ```
-python scripts/ring.py up [N]         # N nodes on ports 7400 .. 7400+N-1, default 8
-python scripts/ring.py start PORT     # one more node, joining 7400 (or the first live one)
-python scripts/ring.py kill PORT ...  # crash: no clean shutdown
-python scripts/ring.py status
-python scripts/ring.py down
+python3 scripts/ring.py up [N]         # N nodes on ports 7400 .. 7400+N-1, default 8
+python3 scripts/ring.py start PORT     # one more node, joining 7400 (or the first live one)
+python3 scripts/ring.py kill PORT ...  # crash: no clean shutdown
+python3 scripts/ring.py status
+python3 scripts/ring.py down
 ```
 
 Nodes run in the background, log to `run/logs/node-PORT.log`, and their pids are
@@ -788,7 +788,7 @@ each joining the first.
 ### 12.5 Visualizer (optional, PLAN.md #11)
 
 ```
-python -m tools.viz [--node HOST:PORT] [--port 8080]
+python3 -m tools.viz [--node HOST:PORT] [--port 8080]
 ```
 
 ---

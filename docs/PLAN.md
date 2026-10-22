@@ -230,7 +230,7 @@ this list into a drill.
   The slides are in Portuguese, the language of the talk.
 - Python ≥ 3.10 and the standard library only: no `pip install`, no
   `requirements.txt`. The README must run on a lab machine as it is.
-- Tests use `unittest`. No PR merges without `python -m unittest discover -s
+- Tests use `unittest`. No PR merges without `python3 -m unittest discover -s
   tests` passing and the issue's acceptance criteria demonstrably met. Paste the
   terminal output into the PR.
 - Respect the two rules of PROTOCOL §3.5. A deadlock caused by a lock held
