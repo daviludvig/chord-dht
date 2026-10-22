@@ -237,6 +237,9 @@ this list into a drill.
   across an RPC shows up only under load and is miserable to find.
 - Log through the helper in `chord/log.py` with the event names of PROTOCOL
   §11.1. The demo and the runbook rely on them.
+- `docs/slides/slides.pdf` is committed so the deck can be read on GitHub.
+  Rebuild it in the same commit as any change to the slide sources; on a merge
+  conflict in the PDF, rebuild it instead of picking a side.
 - Capture terminal output while running the acceptance tests of #7, #8 and #12.
   That output is the slides' evidence and cannot be reconstructed convincingly
   afterwards.
