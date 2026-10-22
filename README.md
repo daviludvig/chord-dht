@@ -53,9 +53,3 @@ python -m chord.node --port 7401 --join 127.0.0.1:7400   # joins it
 ```sh
 python -m unittest discover -s tests
 ```
-
-## Slides
-
-```sh
-cd docs/slides && latexmk -pdf slides.tex
-```
