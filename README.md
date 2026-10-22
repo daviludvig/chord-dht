@@ -7,14 +7,10 @@ data and the ring survive node crashes. On top of it, a small application
 builds a distributed keyword index over a catalogue of papers and searches it.
 Written in Python with the standard library only.
 
-INE5418 — Computação Distribuída — 2026/2, Trabalho 2 (seminário, tema 12)
-
-- _to do: full names and enrolment numbers, exactly as in docs/PLAN.md_
-
-> **Status:** specification only. The protocol is in
-> [docs/PROTOCOL.md](docs/PROTOCOL.md), the work plan in
-> [docs/PLAN.md](docs/PLAN.md), the tasks in the GitHub issues. The commands
-> below are the interface the code will implement (PROTOCOL.md §12).
+- Marcos Laureano Lacava (22100634)
+- Clara Rosa Oliveira Gonçalves (22103511)
+- Davi Ludvig Longen Machado (23100473)
+- Julia Macedo de Castro (23250860)
 
 ## Requirements
 

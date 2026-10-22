@@ -24,29 +24,16 @@ steps for every process, in a zip named `GrupoN-NomeA-NomeB-....zip`.
 
 ## Group
 
-| Name    | Enrolment | Track |
-| ------- | --------- | ----- |
-| _to do_ |           |       |
-| _to do_ |           |       |
-| _to do_ |           |       |
-| _to do_ |           |       |
+| Name                          | Enrolment |
+| ----------------------------- | --------- |
+| Marcos Laureano Lacava        | 22100634  |
+| Clara Rosa Oliveira Gonçalves | 22103511  |
+| Davi Ludvig Longen Machado    | 23100473  |
+| Julia Macedo de Castro        | 23250860  |
 
 These names must appear verbatim in `README.md`, in a header comment of every
 module under `chord/` and `app/`, and on the title slide. The brief is explicit
 that names absent from the delivered artifacts are not graded.
-
-## Dates
-
-| Date        | What                                                              |
-| ----------- | ----------------------------------------------------------------- |
-| Thu 22/10   | This plan and the protocol.                                       |
-| Sun 25/10   | M0 merged: every leaf module, with unit tests.                    |
-| Wed 28/10   | M1 merged: the walking skeleton.                                  |
-| Tue 03/11   | M2 merged: fingers, crash tolerance, replication, client.         |
-| Thu 05/11   | M3 merged: the application runs against the replicated ring.      |
-| Mon 09/11   | Full rehearsal, timed, with the live demo.                        |
-| Tue 10/11   | Moodle upload. The Moodle task did not exist yet on 22/10; check its real deadline as soon as it appears. |
-| Wed 11/11   | Presentation, 15:10. The schedule has T2 talks on 11/11, 17/11 and 18/11; we plan for the first. |
 
 ## Milestones
 
@@ -97,8 +84,7 @@ and presents the part of the talk it built.
 | C — Wire and client     | #2, #9, #15       | `wire.py`, `client.py`, `cli.py`          | Introduction, implementation     |
 | D — Tooling and app     | #4, #10, #11, #12 | `scripts/`, `app/`, `tools/`, `tests/`    | Application and live demo        |
 
-With three members, track D dissolves: #4 and #11 go to C, #10 to B (once #8 is
-merged), #12 to A. #5, #13 and #14 belong to everyone.
+#5, #13 and #14 belong to everyone.
 
 `chord/node.py` — the server, the request dispatch and the maintenance thread —
 is written together in #5. After that, each track only adds a handler or a
@@ -106,7 +92,7 @@ periodic task to it; agree in the PR thread before changing anything else in it.
 
 ## Sequencing
 
-- **#1 lands first, the same day.** It is half a day of work and every other
+- **#1 lands first.** It is half a day of work and every other
   module imports `constants.py` and `ids.py`. #2, #3 and #4 then proceed in
   parallel: they are leaf modules with unit tests and no peers to talk to.
 - **#5 comes next, and the whole group builds it.** It is a walking skeleton:
@@ -133,7 +119,7 @@ periodic task to it; agree in the PR thread before changing anything else in it.
   slides as the demo backup.
 
 Everyone answers questions about the whole system, not only the part they
-wrote. Budget time in the last week for each person to read the modules they
+wrote. Budget time before the rehearsal for each person to read the modules they
 did not implement, and use #14 to drill the questions below.
 
 ## The talk
