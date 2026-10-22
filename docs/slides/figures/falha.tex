@@ -1,0 +1,15 @@
+% O dono de kw:byzantine (128) falha. O 85 pula para o 178 na lista de
+% sucessores, o 178 passa a ser o dono e recria a terceira cópia no 233.
+\begin{tikzpicture}
+  \tikzset{n128/.style={morto}, r128/.style={rotulomorto},
+           n178/.style={dono}, r178/.style={rotulodestaque},
+           n191/.style={replica},
+           n233/.style={novo}, r233/.style={rotulodestaque, text=recuperacor}}
+  \desenhaanel
+  \chave{105}{105}
+  \node[passofalha] at ($(n128)+(-0.42,0.12)$) {2};
+  \draw[pedido] (n85) to[bend left=30]
+    node[pos=0.5, fill=white, inner sep=1pt] {\passo{3}} (n178);
+  \draw[recuperacao] (n178) to[bend left=25]
+    node[pos=0.5, fill=white, inner sep=1pt] {\passonovo{5}} (n233);
+\end{tikzpicture}

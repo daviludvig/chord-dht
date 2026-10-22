@@ -1,0 +1,53 @@
+% Macros comuns das figuras do anel. Toda figura desenha o anel de referência
+% (PROTOCOL.md §2.4), para que os ids dos slides sejam os ids da demonstração.
+% O id x fica no ângulo 90 - 360x/256: id 0 no topo, crescendo no sentido horário.
+\newcommand{\raio}{1.8}
+\newcommand{\angulo}[1]{(90-1.40625*(#1))}
+
+\tikzset{
+  anel/.style={draw=black!30, line width=0.8pt},
+  no/.style={circle, fill=black, inner sep=0pt, minimum size=2.2mm},
+  rotulono/.style={font=\scriptsize},
+  dono/.style={fill=chavecor, minimum size=3mm},
+  replica/.style={fill=chavecor!50, minimum size=2.6mm},
+  novo/.style={fill=recuperacor, minimum size=3mm},
+  morto/.style={cross out, fill=none, draw=falhacor, line width=1.2pt,
+                minimum size=3mm},
+  rotulodestaque/.style={font=\scriptsize\bfseries},
+  rotulomorto/.style={text=falhacor},
+  chave/.style={rectangle, fill=chavecor, inner sep=0pt, minimum size=1.6mm},
+  rotulochave/.style={font=\tiny, text=chavecor},
+  setachave/.style={-{Latex[length=1.4mm, width=1.1mm]}, draw=chavecor,
+                    line width=0.6pt},
+  finger/.style={-{Latex[length=1.4mm, width=1.1mm]}, draw=black!35,
+                 line width=0.5pt, shorten >=1.5pt, shorten <=1.5pt},
+  pedido/.style={seta, shorten >=2pt, shorten <=2pt},
+  resposta/.style={seta, dashed, shorten >=2pt, shorten <=2pt},
+  replicacao/.style={seta, draw=chavecor, shorten >=2pt, shorten <=2pt},
+  recuperacao/.style={seta, draw=recuperacor, line width=0.8pt,
+                      shorten >=2pt, shorten <=2pt},
+}
+
+% Desenha o anel e os oito nós. Antes de chamar, uma figura pode mudar o
+% estilo de um nó com \tikzset{n128/.style={dono}} e o do seu rótulo com
+% \tikzset{r128/.style={rotulodestaque}}.
+\newcommand{\desenhaanel}{%
+  \draw[anel] (0,0) circle (\raio);
+  \foreach \i in {1,41,85,128,178,191,233,250} {
+    \node[no, n\i/.try] (n\i) at ({\angulo{\i}}:\raio) {};
+    \node[rotulono, r\i/.try] at ({\angulo{\i}}:{\raio+0.32}) {\i};
+  }
+}
+
+% \chave{id}{rótulo}: marca a chave sobre o anel e escreve o rótulo por fora.
+\newcommand{\chave}[2]{%
+  \node[chave] (k#1) at ({\angulo{#1}}:\raio) {};
+  \node[rotulochave] at ({\angulo{#1}}:{\raio+0.62}) {#2};
+}
+
+% \arcochave{id da chave}{id do dono}: seta por dentro do anel, no sentido
+% horário, da chave até o nó responsável por ela.
+\newcommand{\arcochave}[2]{%
+  \draw[setachave] ({\angulo{#1}}:{\raio-0.2})
+    arc[start angle={\angulo{#1}}, end angle={\angulo{#2}+4}, radius={\raio-0.2}];
+}

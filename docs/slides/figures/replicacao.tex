@@ -1,0 +1,16 @@
+% Escrita em kw:byzantine (id 105): o dono 128 grava, replica nos dois
+% sucessores seguintes e só então responde ao cliente.
+\begin{tikzpicture}
+  \tikzset{n128/.style={dono}, r128/.style={rotulodestaque},
+           n178/.style={replica}, n191/.style={replica}}
+  \desenhaanel
+  \chave{105}{105}
+  \node[caixa] (cli) at (0,-\raio-1.35) {cliente};
+  \draw[pedido] (cli.north east) to[bend right=35]
+    node[pos=0.5, right, inner sep=2pt] {\passo{1}} (n128);
+  \draw[replicacao] (n128) to[bend right=25]
+    node[pos=0.5, fill=white, inner sep=1pt] {\passo{2}} (n178);
+  \draw[replicacao] (n128) to[bend right=40] (n191);
+  \draw[resposta] (n128) to[bend right=35]
+    node[pos=0.5, left, inner sep=2pt] {\passo{3}} (cli.north west);
+\end{tikzpicture}

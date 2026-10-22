@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# ring launcher state: pids and node logs
+run/
+
+# slide build products (the final PDF goes to docs/deliverables/ in #15)
+docs/slides/*.aux
+docs/slides/*.bbl
+docs/slides/*.blg
+docs/slides/*.fdb_latexmk
+docs/slides/*.fls
+docs/slides/*.log
+docs/slides/*.nav
+docs/slides/*.out
+docs/slides/*.snm
+docs/slides/*.toc
+docs/slides/*.vrb
+docs/slides/*.pdf
+
+# lecture material: the professor's, not ours
+docs/sources/*
+
+# delivery zip
+Grupo*.zip
