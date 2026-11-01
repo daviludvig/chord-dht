@@ -31,8 +31,7 @@ steps for every process, in a zip named `GrupoN-NomeA-NomeB-....zip`.
 | Davi Ludvig Longen Machado    | 23100473  |
 | Julia Macedo de Castro        | 23250860  |
 
-These names must appear verbatim in `README.md`, in a header comment of every
-module under `chord/` and `app/`, and on the title slide. The brief is explicit
+These names must appear verbatim in `README.md` and on the title slide. The brief is explicit
 that names absent from the delivered artifacts are not graded.
 
 ## Milestones
@@ -79,12 +78,19 @@ and presents the part of the talk it built.
 
 | Track                   | Issues            | Modules                                   | Presents                         |
 | ----------------------- | ----------------- | ----------------------------------------- | -------------------------------- |
-| A — Routing             | #1, #6, #7        | `ids.py`, `routing.py`, `maintenance.py`  | Consistent hashing, fingers, lookup, stabilization |
-| B — Replication         | #3, #8            | `storage.py`, `replication.py`            | Replication, the crash scenario, guarantees and failure model |
-| C — Wire and client     | #2, #9, #15       | `wire.py`, `client.py`, `cli.py`          | Introduction, implementation     |
+| A — Routing             | #1, #6, #7        | `core/constants.py`, `core/ids.py`, `core/log.py`, `ring/` | Consistent hashing, fingers, lookup, stabilization |
+| B — Replication         | #3, #8            | `data/`                                   | Replication, the crash scenario, guarantees and failure model |
+| C — Wire and client     | #2, #9, #15       | `core/wire.py`, `client.py`, `cli.py`     | Introduction, implementation     |
 | D — Tooling and app     | #4, #10, #11, #12 | `scripts/`, `app/`, `tools/`, `tests/`    | Application and recorded demo    |
 
 #5, #13 and #14 belong to everyone.
+
+The modules of tracks A, B and C live under `chord/`. `core/` is the base that
+every other module imports and it imports nothing above it: constants, ids, log
+and wire. `ring/` holds `routing.py` and `maintenance.py`; `data/` holds
+`storage.py` and `replication.py`. The programs stay at the top, so the commands
+do not change: `node.py`, `client.py` and `cli.py`. Each module is created by the
+issue that implements it, in the place given here; there are no placeholders.
 
 `chord/node.py` — the server, the request dispatch and the maintenance thread —
 is written together in #5. After that, each track only adds a handler or a
@@ -93,7 +99,7 @@ periodic task to it; agree in the PR thread before changing anything else in it.
 ## Sequencing
 
 - **#1 lands first.** It is half a day of work and every other
-  module imports `constants.py` and `ids.py`. #2, #3 and #4 then proceed in
+  module imports `core/constants.py` and `core/ids.py`. #2, #3 and #4 then proceed in
   parallel: they are leaf modules with unit tests and no peers to talk to.
 - **#5 comes next, and the whole group builds it.** It is a walking skeleton:
   eight real processes joining a real ring, talking the real wire format,
@@ -267,9 +273,11 @@ this list into a drill.
 - Tests use `unittest`. No PR merges without `python3 -m unittest discover -s
   tests` passing and the issue's acceptance criteria demonstrably met. Paste the
   terminal output into the PR.
+- Modules have no author header, and comments do not cite PROTOCOL.md: issues and
+  PRs do.
 - Respect the two rules of PROTOCOL §3.5. A deadlock caused by a lock held
   across an RPC shows up only under load and is miserable to find.
-- Log through the helper in `chord/log.py` with the event names of PROTOCOL
+- Log through the helper in `chord/core/log.py` with the event names of PROTOCOL
   §11.1. The demo and the runbook rely on them.
 - `docs/slides/slides.pdf` is committed so the deck can be read on GitHub.
   Rebuild it in the same commit as any change to the slide sources; on a merge

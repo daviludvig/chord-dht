@@ -3,7 +3,7 @@
 Specification for the node, the client and the example application. This
 document is the contract: every implementation issue refers back to a section
 here. If the code and this file disagree, the code is wrong until this file is
-amended by a PR.
+amended by a PR. Code comments do not cite this file; issues and PRs do.
 
 The design follows the Chord paper [Stoica et al., SIGCOMM 2001] — consistent
 hashing (§4.2), finger tables (§4.3), stabilization (§5.1) and successor lists
@@ -17,7 +17,7 @@ else is a recommendation.
 
 ## 1. Constants
 
-All of these live in `chord/constants.py` and nowhere else. Two nodes with
+All of these live in `chord/core/constants.py` and nowhere else. Two nodes with
 different values for `M`, `SUCCESSOR_LIST_LEN` or `REPLICATION_FACTOR` cannot
 share a ring.
 
@@ -64,7 +64,7 @@ SHA-1 is used as the paper does, to spread ids uniformly, not for security.
 ### 2.2 Intervals
 
 Ids live on a circle modulo `RING_SIZE`. All interval tests in the code MUST go
-through these two functions in `chord/ids.py`; hand-written `a < x <= b`
+through these two functions in `chord/core/ids.py`; hand-written `a < x <= b`
 comparisons are the classic Chord bug, because they break at the wrap from 255
 to 0.
 
