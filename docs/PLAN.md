@@ -42,8 +42,8 @@ that names absent from the delivered artifacts are not graded.
 | M0 — Foundation       | #1–#4     | Ids and intervals, wire layer, local store, ring launcher. |
 | M1 — Walking skeleton | #5        | A ring of eight nodes, built by joins, answers `put`/`get` end to end. Everything after it widens it. |
 | M2 — Chord            | #6–#9     | `O(log N)` lookups, crash tolerance, replication on `R` nodes, a replica-aware client. |
-| M3 — Application      | #10, #11  | The distributed library index; optionally the ring visualizer. |
-| M4 — Delivery         | #12–#15   | Evidence, slides, demo runbook, README and the zip.       |
+| M3 — Application      | #10, #11  | The distributed index of a book; optionally the ring visualizer. |
+| M4 — Delivery         | #12–#15   | Evidence, slides, the recorded demo, README and the zip.       |
 
 ## Dependency graph
 
@@ -65,7 +65,7 @@ that names absent from the delivered artifacts are not graded.
  └──────┬──────────────┴───────────────┴──────────────┘
         #12 integration tests and evidence
         │
-        #14 demo runbook ── #15 README and zip
+        #14 demo recording ── #15 README and zip
 
 #13 slides runs alongside everything: theory frames from day one,
     demo frames once #10 and #12 have output to show.
@@ -82,7 +82,7 @@ and presents the part of the talk it built.
 | A — Routing             | #1, #6, #7        | `ids.py`, `routing.py`, `maintenance.py`  | Consistent hashing, fingers, lookup, stabilization |
 | B — Replication         | #3, #8            | `storage.py`, `replication.py`            | Replication, the crash scenario, guarantees and failure model |
 | C — Wire and client     | #2, #9, #15       | `wire.py`, `client.py`, `cli.py`          | Introduction, implementation     |
-| D — Tooling and app     | #4, #10, #11, #12 | `scripts/`, `app/`, `tools/`, `tests/`    | Application and live demo        |
+| D — Tooling and app     | #4, #10, #11, #12 | `scripts/`, `app/`, `tools/`, `tests/`    | Application and recorded demo    |
 
 #5, #13 and #14 belong to everyone.
 
@@ -110,6 +110,10 @@ periodic task to it; agree in the PR thread before changing anything else in it.
 - **#8 and #9 meet at the replica count and the per-replica read.** The
   replication owner and the client owner agree on the `GET` output early
   (PROTOCOL §9), because the demo prints it.
+- **The book reaches the contract before #10 starts.** One PR moves PROTOCOL.md,
+  the README and the slides from `kw:byzantine` to `kw:clerval` and from the
+  catalogue of papers to the book, with the download command in the README (see
+  "The talk").
 - **#10 does not wait for M2.** The application only needs `put`, `add` and
   `get`, which exist after #5. It runs against an unreplicated ring first and
   gains fault tolerance for free when #8 merges. It is the schedule's slack,
@@ -117,6 +121,8 @@ periodic task to it; agree in the PR thread before changing anything else in it.
 - **#12 is where the guarantees become evidence.** Each guarantee in PROTOCOL
   §10.2 gets a test, and the terminal output of the crash test goes into the
   slides as the demo backup.
+- **#14 is recorded last.** The video shows the final behaviour, so it waits for
+  #8 and #10. Any later change to what the video shows means recording it again.
 
 Everyone answers questions about the whole system, not only the part they
 wrote. Budget time before the rehearsal for each person to read the modules they
@@ -135,12 +141,40 @@ the detail. The deck is `docs/slides/slides.tex` (#13).
 | Replication on successors; the owner crashes | 2 min | B |
 | Failure model and guarantees           | 1.5 min | B |
 | Implementation: processes, messages, threads | 1 min | C |
-| Application and live demo              | 3 min | D |
+| Application and recorded demo          | 3 min | D |
 | Limits and closing                     | 0.5 min | D |
 
-The demo uses the reference ring (PROTOCOL §2.4) so that the ids on the slides
-are the ids on the screen. Have the backup slide with recorded output ready in
-case the live demo fails.
+The demo is recorded, not run live, which the professor accepts: the video plays
+in its slot and the speaker narrates over it, so a failure in the room cannot
+cost us those minutes. It uses
+the reference ring (PROTOCOL §2.4) so that the ids on the slides are the ids on
+the screen. It shows real processes and a real `kill`, in one terminal session;
+the only cut is the wait while the book is indexed. The video stays out of the
+repository: keep it on the presenting laptop, with a copy on another member's.
+Have the backup slide with the output of #12 ready in case the video does not
+play, and the ring ready to run on the same laptop, because the questions may
+ask for something the video does not show.
+
+The demo indexes *Frankenstein* (Project Gutenberg eBook #84), which is public
+domain and plain text. The application indexes it by paragraph, so a search
+prints passages of the book: about 700 `doc:` keys, about 6,900 `kw:` keys and
+about 31,000 `ADD` calls, an estimated two minutes of indexing on loopback. No
+value comes near `MAX_VALUE_BYTES`: the longest paragraph has 2.4 KB and the
+longest term list about 1.5 KB.
+
+The book stays out of the repository and the zip. Whoever runs the application
+downloads it first, into the gitignored `run/`, and the README gives the command.
+It is the only download the project asks for, and it needs network access once:
+
+```
+curl -fL --create-dirs -o run/frankenstein.txt https://www.gutenberg.org/cache/epub/84/pg84.txt
+python3 -m app.library index run/frankenstein.txt
+```
+
+The ring's numbers do not change. `kw:clerval` hashes to 105, so its owner is
+128, its replica set is `{128, 178, 191}`, and after 128 crashes the set is
+`{178, 191, 233}`. `search clerval death` asks nodes 128 and 178 (`kw:death` is
+148) and returns about eight passages.
 
 ## Course alignment
 
@@ -218,9 +252,14 @@ this list into a drill.
     commute. Theme 10 covers it.
 11. **How is load balanced?** Consistent hashing gives each node about `K/N`
     keys, with variance; the paper's virtual nodes (§6.2) reduce it. We did not
-    implement them.
+    implement them. In the demo, the book's terms range from about 180 on node 1
+    to about 1,360 on node 178, because node 1's arc is 7 ids wide and node
+    178's is 50.
 12. **What does `M = 8` change?** Only the size of the ids. Routing, the number
     of hops and the replication are the same with 160 bits.
+13. **The book has about 6,900 terms and the ring has 256 ids. Do they collide?**
+    Yes, about 27 terms per id, and it is harmless: the id only picks the owner,
+    and the store is keyed by the full string (§8.1).
 
 ## Working agreement
 
