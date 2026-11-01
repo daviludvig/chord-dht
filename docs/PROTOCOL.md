@@ -110,7 +110,7 @@ the same ring:
 The base port 7400 was chosen because these eight ids are spread evenly (no gap
 above 50); any port works.
 
-Worked example, used in the slides: `chord_hash("kw:byzantine") = 105`, so its
+Worked example, used in the slides: `chord_hash("kw:clerval") = 105`, so its
 owner is node 128 and its replica set is `{128, 178, 191}`. A lookup started at
 node 1 visits 1 → 85: node 1's closest finger before 105 is 85, and node 85
 answers because `in_half_open(105, 85, 128)`. Started at node 233, the same
@@ -321,7 +321,7 @@ Request `{"keys": bool}` (default `false`). Response:
  "node": NodeRef, "predecessor": NodeRef|null, "successors": [NodeRef, ...],
  "fingers": [NodeRef|null, "... M entries ..."],
  "items": {"primary": 12, "replica": 25},
- "keys": [{"key": "kw:byzantine", "id": 105, "version": [5, 128], "primary": true}]}
+ "keys": [{"key": "kw:clerval", "id": 105, "version": [5, 128], "primary": true}]}
 ```
 
 `keys` is present only when requested. `primary` means the key passes §8.3 on
@@ -509,7 +509,7 @@ finger fix.
 ### 8.1 Items and versions
 
 ```json
-{"key": "kw:byzantine", "value": ["a1b2c3", "d4e5f6"], "version": [5, 128]}
+{"key": "kw:clerval", "value": ["a1b2c3", "d4e5f6"], "version": [5, 128]}
 ```
 
 `version` is `[counter, writer_id]`: `counter` grows by one on every write to
@@ -597,7 +597,7 @@ stabilize round, `s` loses `o` as predecessor (§7.5) and gets `o`'s predecessor
 through `NOTIFY` (§7.4). Its range now covers `k`, the predecessor change
 triggers a push, and `k` reaches the node that has just entered the replica set.
 In the reference ring, after node 128 crashes, node 178 becomes the owner of
-`kw:byzantine` and pushes it to 191, which has it already, and to 233, which did
+`kw:clerval` and pushes it to 191, which has it already, and to 233, which did
 not.
 
 ### 8.8 Handoff on join
@@ -709,7 +709,7 @@ HH:MM:SS.mmm n<id> <EVENT> <details>
 14:02:11.871 n178 PRED 128 -> null
 14:02:12.310 n178 PRED null -> 85
 14:02:12.312 n178 REPL push 14 items -> 191, 233
-14:02:15.020 n178 PUT kw:byzantine v[6,178] replicas=3
+14:02:15.020 n178 PUT kw:clerval v[6,178] replicas=3
 ```
 
 | Event     | When                                                   |
@@ -766,7 +766,7 @@ addresses.
 ### 12.3 Application
 
 ```
-python3 -m app.library [--node HOST:PORT] index FILE.json
+python3 -m app.library [--node HOST:PORT] index FILE.txt
 python3 -m app.library [--node HOST:PORT] search TERM [TERM ...]
 python3 -m app.library [--node HOST:PORT] show DOC_ID
 ```
@@ -783,7 +783,8 @@ python3 scripts/ring.py down
 
 Nodes run in the background, log to `run/logs/node-PORT.log`, and their pids are
 kept in `run/ring.json`. `up` starts the first node, then the others one by one,
-each joining the first.
+each joining the first. `down` removes nothing else from `run/`, where the book
+of §13 lives.
 
 ### 12.5 Visualizer (optional, PLAN.md #11)
 
@@ -793,32 +794,45 @@ python3 -m tools.viz [--node HOST:PORT] [--port 8080]
 
 ---
 
-## 13. Example application: distributed library index
+## 13. Example application: distributed index of a book
 
-A searchable catalogue of papers, stored entirely in the DHT. It shows the
-point of the theme: the index itself is distributed, so every search term is
-resolved by a different node.
+A search over the paragraphs of *Frankenstein* (Project Gutenberg eBook #84),
+stored entirely in the DHT. It shows the point of the theme: the index itself is
+distributed, so every search term is resolved by a different node.
+
+The book is not in the repository or in the delivered zip. Whoever runs the
+application downloads it first, into the gitignored `run/`:
+
+```
+curl -fL --create-dirs -o run/frankenstein.txt https://www.gutenberg.org/cache/epub/84/pg84.txt
+```
 
 ### 13.1 Keys
 
 | Key              | Value                                    | Written with |
 | ---------------- | ---------------------------------------- | ------------ |
-| `doc:<doc_id>`   | `{"title": str, "authors": [str], "year": int}` | `PUT` |
-| `kw:<term>`      | list of `doc_id`                         | `ADD`, one call per document |
+| `doc:<doc_id>`   | `{"section": str, "paragraph": int, "text": str}` | `PUT` |
+| `kw:<term>`      | list of `doc_id`                         | `ADD`, one call per term and paragraph |
 
-`doc_id` is the first 12 hex digits of SHA-1 of the title, so indexing the same
-file twice writes the same keys. `ADD` is idempotent (§5.7), so re-indexing is
+`doc_id` is the first 12 hex digits of SHA-1 of the paragraph's text, so indexing
+the same file twice writes the same keys. `ADD` is idempotent (§5.7), so re-indexing is
 harmless.
 
-### 13.2 Terms
+### 13.2 Paragraphs and terms
 
-Words of the title and the authors' last names, normalized: Unicode NFKD,
-accents dropped, lowercased, split on anything that is not `a-z` or `0-9`, words
+`index` reads only the book: it drops the Project Gutenberg header and footer
+(the `*** START` and `*** END` lines) and the table of contents, splits the text
+at the `Letter N` and `Chapter N` headings, and each section at blank lines.
+Paragraphs of 80 characters or fewer are skipped.
+
+Terms are the words of the paragraph, normalized: Unicode NFKD, accents dropped, lowercased, split on anything that is not `a-z` or `0-9`, words
 shorter than 3 letters and the stop words in `app/library.py` removed.
 
 ### 13.3 Search
 
-`search byzantine fault` reads `kw:byzantine` and `kw:fault` (two lookups that
-end at nodes 128 and 178 in the reference ring), intersects the two lists, and
-reads `doc:<id>` for each result. For each term it prints the owner, the lookup
-path and the replica answers, so the audience sees which nodes did the work.
+`search clerval death` reads `kw:clerval` and `kw:death` (two lookups that end at
+nodes 128 and 178 in the reference ring), intersects the two lists, and reads
+`doc:<id>` for each result. For each term it prints the owner, the lookup path
+and the replica answers, so the audience sees which nodes did the work. For each
+result it prints the section and the start of the passage; `show` prints all of
+it.

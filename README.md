@@ -4,7 +4,8 @@ A peer-to-peer key-value store built on the Chord protocol. Nodes form a ring
 by consistent hashing, find the node responsible for a key in `O(log N)` hops
 through finger tables, and keep every item on three consecutive nodes, so the
 data and the ring survive node crashes. On top of it, a small application
-builds a distributed keyword index over a catalogue of papers and searches it.
+builds a distributed keyword index over the paragraphs of *Frankenstein* and
+searches it.
 Written in Python with the standard library only.
 
 - Marcos Laureano Lacava (22100634)
@@ -14,7 +15,8 @@ Written in Python with the standard library only.
 
 ## Requirements
 
-Python 3.10 or later. Nothing to install.
+Python 3.10 or later. Nothing to install. `curl` and network access, once, to
+download the book.
 
 ## Run
 
@@ -30,13 +32,14 @@ python3 -m chord.cli put greeting '"hello"'
 python3 -m chord.cli get greeting
 python3 -m chord.cli lookup greeting
 
-# the example application
-python3 -m app.library index app/papers.json
-python3 -m app.library search byzantine fault
+# the example application; the book is not in the repository, so download it first
+curl -fL --create-dirs -o run/frankenstein.txt https://www.gutenberg.org/cache/epub/84/pg84.txt
+python3 -m app.library index run/frankenstein.txt
+python3 -m app.library search clerval death
 
-# crash the owner of kw:byzantine (node 128) and search again
+# crash the owner of kw:clerval (node 128) and search again
 python3 scripts/ring.py kill 7404
-python3 -m app.library search byzantine fault
+python3 -m app.library search clerval death
 
 python3 scripts/ring.py down
 ```

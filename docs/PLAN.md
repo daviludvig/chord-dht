@@ -110,10 +110,6 @@ periodic task to it; agree in the PR thread before changing anything else in it.
 - **#8 and #9 meet at the replica count and the per-replica read.** The
   replication owner and the client owner agree on the `GET` output early
   (PROTOCOL §9), because the demo prints it.
-- **The book reaches the contract before #10 starts.** One PR moves PROTOCOL.md,
-  the README and the slides from `kw:byzantine` to `kw:clerval` and from the
-  catalogue of papers to the book, with the download command in the README (see
-  "The talk").
 - **#10 does not wait for M2.** The application only needs `put`, `add` and
   `get`, which exist after #5. It runs against an unreplicated ring first and
   gains fault tolerance for free when #8 merges. It is the schedule's slack,
@@ -146,17 +142,16 @@ the detail. The deck is `docs/slides/slides.tex` (#13).
 
 The demo is recorded, not run live, which the professor accepts: the video plays
 in its slot and the speaker narrates over it, so a failure in the room cannot
-cost us those minutes. It uses
-the reference ring (PROTOCOL §2.4) so that the ids on the slides are the ids on
-the screen. It shows real processes and a real `kill`, in one terminal session;
+cost us those minutes. It uses the reference ring (PROTOCOL §2.4) so that the ids
+on the slides are the ids on the screen. It shows real processes and a real `kill`, in one terminal session;
 the only cut is the wait while the book is indexed. The video stays out of the
 repository: keep it on the presenting laptop, with a copy on another member's.
 Have the backup slide with the output of #12 ready in case the video does not
 play, and the ring ready to run on the same laptop, because the questions may
 ask for something the video does not show.
 
-The demo indexes *Frankenstein* (Project Gutenberg eBook #84), which is public
-domain and plain text. The application indexes it by paragraph, so a search
+The demo indexes *Frankenstein* (PROTOCOL §13), which is public domain and plain
+text. The application indexes it by paragraph, so a search
 prints passages of the book: about 700 `doc:` keys, about 6,900 `kw:` keys and
 about 31,000 `ADD` calls, an estimated two minutes of indexing on loopback. No
 value comes near `MAX_VALUE_BYTES`: the longest paragraph has 2.4 KB and the

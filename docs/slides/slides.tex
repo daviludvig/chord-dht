@@ -123,7 +123,7 @@
       \end{itemize}
       \vspace{0.3em}
       \footnotesize
-      Busca de \op{kw:byzantine} (id 105) a partir do nó 1:\\
+      Busca de \op{kw:clerval} (id 105) a partir do nó 1:\\
       \passo{1} o finger mais próximo antes de 105 é o 85\\
       \passo{2} $105 \in (85, 128]$: o 85 responde ``dono = 128''
     \end{column}
@@ -284,15 +284,15 @@
 \end{frame}
 
 % Trilha D, 1 min. TODO (#13): trocar o exemplo pela saída real de #10.
-\begin{frame}{Aplicação: índice distribuído de artigos}
-  \textbf{Catálogo da bibliografia da disciplina, todo guardado na DHT}
+\begin{frame}{Aplicação: índice distribuído de um livro}
+  \textbf{\textit{Frankenstein}, parágrafo por parágrafo, todo guardado na DHT}
   \begin{itemize}
-    \item \op{doc:<id>} $\rightarrow$ título, autores e ano, gravado com \op{PUT}
+    \item \op{doc:<id>} $\rightarrow$ seção e texto do parágrafo, gravado com \op{PUT}
     \item \op{kw:<termo>} $\rightarrow$ lista de \op{doc\_id}, gravada com \op{ADD}, que é idempotente
   \end{itemize}
-  \textbf{Buscar ``byzantine fault''}
+  \textbf{Buscar ``clerval death''}
   \begin{itemize}
-    \item \op{kw:byzantine} está no nó 128; \op{kw:fault}, no 178
+    \item \op{kw:clerval} está no nó 128; \op{kw:death}, no 178
     \item Interseção das duas listas, depois um \op{GET doc:<id>} por resultado
     \item Cada termo do índice mora num nó diferente: a busca é distribuída
   \end{itemize}
@@ -302,18 +302,18 @@
   \end{itemize}
 \end{frame}
 
-% Trilha D, 2 min ao vivo. TODO (#14): roteiro final e frame reserva com a
-% saída gravada em #12, para o caso de a demonstração falhar.
+% Trilha D, 2 min de vídeo. TODO (#14): vídeo final e frame reserva com a
+% saída gravada em #12, para o caso de o vídeo não abrir.
 \begin{frame}{Demonstração}
   \small
   \begin{enumerate}
     \item \op{ring.py up 8}: o anel de referência; \op{cli ring}
-    \item \op{library index papers.json}: cada escrita com \op{replicas=3}
-    \item \op{library search byzantine fault}: caminho da busca e as réplicas
-    \item \op{ring.py kill 7404}: derruba o nó 128, dono de \op{kw:byzantine}
+    \item \op{library index frankenstein.txt}: cada escrita com \op{replicas=3}
+    \item \op{library search clerval death}: caminho da busca e as réplicas
+    \item \op{ring.py kill 7404}: derruba o nó 128, dono de \op{kw:clerval}
     \item Logs: \op{FAIL 128}, \op{SUCC}, \op{PRED}, \op{REPL}
     \item \op{search} de novo: responde na hora, por 178 e 191
-    \item \op{cli lookup kw:byzantine}: novo conjunto de réplicas $\{178, 191, 233\}$
+    \item \op{cli lookup kw:clerval}: novo conjunto de réplicas $\{178, 191, 233\}$
   \end{enumerate}
 \end{frame}
 
