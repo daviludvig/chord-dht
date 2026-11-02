@@ -294,7 +294,11 @@ this list into a drill.
 13. **The book has about 6,900 terms and the ring has 256 ids. Do they collide?**
     Yes, about 27 terms per id, and it is harmless: the id only picks the owner,
     and the store is keyed by the full string (§8.1).
-14. **Why is `check_predecessor` needed?** `NOTIFY` only accepts a closer
+14. **What happens if a crashed node restarts?** It uses the same port thanks to
+    `allow_reuse_address`, so it gets the same id, but it starts empty. If the ring
+    has not noticed the crash yet, it exits and says to try again; after that it
+    joins, and the handoff gives it its keys back (PROTOCOL §7.2, §8.9).
+15. **Why is `check_predecessor` needed?** `NOTIFY` only accepts a closer
     predecessor. After 128 crashes, 85 is not in `(128, 178)`, so without clearing
     the dead pointer node 178 would never accept 85 and never own the range (§7.5).
 

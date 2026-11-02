@@ -419,7 +419,9 @@ A node started with `--join HOST:PORT`:
 1. `PING` the bootstrap. If `m` or `version` differ from its own constants, exit
    with status 2.
 2. `FIND_SUCCESSOR(self.id)` at the bootstrap. If `successors[0].id == self.id`,
-   another node already has this id: exit with status 2 and say so (use `--id`).
+   the ring already has this id: exit with status 2 and say so. If the entry has
+   this node's own address, it is the crashed process this one replaces, so say to
+   try again in a few seconds; otherwise say to use `--id`.
 3. `successors` = the whole list that `FIND_SUCCESSOR` returned, `predecessor =
    null`. Log `JOIN`.
 
@@ -429,6 +431,12 @@ over the keys in §8.8. This is the paper's join (§IV-E-1, Figure 6), except th
 the paper keeps only the first successor. A short list can lose its last live entry
 to a single crash, so Zave [2017] keeps successor lists full from the start, and
 the lookup already returns the list.
+
+A process restarted on the same address gets the same id, because the id comes
+from the address. While the ring still points to the crashed process, step 2 sees
+that id and exits. Stabilize removes the dead entry within a few seconds (§7.3),
+and then the same command joins. We do not retry by ourselves: it would add a loop
+to the start of every node for a case the operator sees at once.
 
 The assignment allows a fixed membership. We implement join anyway, because it
 is how the ring is built at startup — every node except the first joins — and
@@ -628,8 +636,9 @@ cases.
 - **Collect garbage.** A node that falls out of a key's replica set keeps its
   copy. It is harmless (reads ask the replica set only, and versions keep it
   from winning) and costs only memory.
-- **Recover a crashed node's state.** A restarted process is a new, empty node
-  that joins; the handoff fills it.
+- **Recover a crashed node's state.** A restarted process starts empty and joins
+  like any other node, with the same id if it uses the same address (§7.2); the
+  handoff fills it.
 
 ---
 
@@ -662,7 +671,8 @@ This section is the source for the "garantias e modelo de falha" slide.
 ### 10.1 What we assume
 
 - **Crash-stop nodes.** A node works correctly until it stops, and never comes
-  back. Restarting the process creates a new, empty node (§8.9).
+  back. Restarting the process creates a new node, empty, with the same id if it
+  uses the same address (§8.9).
 - **Reliable channels, no partitions.** Between two live nodes, TCP delivers
   messages intact and in order. The network does not split.
 - **Timeouts reveal crashes.** On a LAN, a live node answers within
