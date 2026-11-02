@@ -4,6 +4,11 @@
 \begin{tikzpicture}
   \tikzset{n233/.style={minimum size=3.5mm}, r233/.style={rotulodestaque},
            n128/.style={dono}, r128/.style={rotulodestaque}}
+  % Só os nós que trocam mensagens; os outros ficam invisíveis.
+  \tikzset{n1/.style={opacity=0}, r1/.style={opacity=0},
+           n178/.style={opacity=0}, r178/.style={opacity=0},
+           n191/.style={opacity=0}, r191/.style={opacity=0},
+           n250/.style={opacity=0}, r250/.style={opacity=0}}
   \desenhaanel
   \chave{105}{kw:curiosity}
   \draw[pedido] (n233) to[bend left=30] node[pos=0.6, passo] {1} (n41);
