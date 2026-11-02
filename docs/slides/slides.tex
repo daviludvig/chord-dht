@@ -446,23 +446,52 @@
 \end{frame}
 
 % Trilha C, 0,25 min.
-\begin{frame}{Nossa implementação: uma consulta}
-  \centering
-  \resizebox{\linewidth}{!}{\input{figures/consulta.tex}}
+\begin{frame}{Nossa implementação: o cenário}
+  \begin{columns}[T]
+    \begin{column}{0.54\textwidth}
+      \centering
+      \resizebox{\linewidth}{!}{\input{figures/cenario.tex}}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \small
+      O nó 233 quer os parágrafos de \op{kw:curiosity}, de id 105
 
-  \vspace{0.5em}
-  \scriptsize
-  Cada mensagem é um objeto JSON em uma linha, sobre TCP. Os ids dos parágrafos estão simplificados.
+      \vspace{0.6em}
+      \textbf{Achar o dono}\\[0.2em]
+      \footnotesize
+      \passo{1} O 233 pergunta ao 41\\[0.15em]
+      \passo{2} ``Não sei: pergunte ao 85''\\[0.15em]
+      \passo{3} O 233 pergunta ao 85\\[0.15em]
+      \passo{4} ``É o 128''
+
+      \vspace{0.6em}
+      \small
+      \textbf{Pegar o dado}\\[0.2em]
+      \footnotesize
+      \passonovo{5} O 233 pede ao 128\\[0.15em]
+      \passonovo{6} O 128 devolve os parágrafos
+    \end{column}
+  \end{columns}
 \end{frame}
 
 % Trilha C, 0,25 min.
-\begin{frame}{Nossa implementação: ``pergunte a outro''}
+\begin{frame}{Nossa implementação: achar o dono}
   \centering
   \resizebox{\linewidth}{!}{\input{figures/outro.tex}}
 
   \vspace{0.5em}
   \scriptsize
   JSON resumido: cada resposta também leva \op{"ok":true}, e cada nó, seu host e sua porta.
+\end{frame}
+
+% Trilha C, 0,25 min.
+\begin{frame}{Nossa implementação: pegar o dado}
+  \centering
+  \resizebox{\linewidth}{!}{\input{figures/consulta.tex}}
+
+  \vspace{0.5em}
+  \scriptsize
+  Cada mensagem é um objeto JSON em uma linha, sobre TCP. Os ids dos parágrafos estão simplificados.
 \end{frame}
 
 % Trilha B, 0,5 min.
