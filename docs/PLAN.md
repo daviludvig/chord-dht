@@ -162,7 +162,7 @@ of Chord, with no mention of our choices, and only then our implementation.
 | Failures and replication in Chord      | 0.5 min | B |
 | Our implementation: inside a node, a query on the ring, finding the owner, getting the data | 1 min | C |
 | Our replication; the owner crashes     | 1.25 min | B |
-| Failure model and guarantees           | 1.25 min | B |
+| Failure model and guarantees           | 0.75 min | B |
 | Application and recorded demo          | 2.5 min | D |
 | Limits and closing                     | 0.25 min | D |
 

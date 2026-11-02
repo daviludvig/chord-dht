@@ -544,47 +544,37 @@
   \end{columns}
 \end{frame}
 
-% Trilha B, 0,5 min. TODO (#13): conferir os nomes das classes de falha na
+% Trilha B, 0,75 min. TODO (#13): conferir os nomes das classes de falha na
 % aula 20 (Modelos de Sistema) e usar os mesmos termos.
-\begin{frame}{Modelo de falhas}
-  \centering
-  \resizebox{0.85\linewidth}{!}{\input{figures/parada.tex}}
-
-  \vspace{0.8em}
-  \small
-  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.47\linewidth}>{\raggedright\arraybackslash}p{0.47\linewidth}@{}}
-    \toprule
-    \textcolor{recuperacor}{\textbf{Dentro do modelo}} & \textcolor{falhacor}{\textbf{Fora do modelo}} \\
-    \midrule
-    Falha por parada (\emph{crash-stop}) & Nós bizantinos, que mentem \\
-    TCP entre nós vivos: mensagens íntegras e em ordem & Identidades falsas (Sybil), autenticação \\
-    \emph{Timeout} de 0,5 s indica falha; uma suspeita errada é temporária & Partição de rede \\
-    Saída tratada como falha & Recuperar o estado de um nó que falhou \\
-    \bottomrule
-  \end{tabular}
-\end{frame}
-
-% Trilha B, 0,75 min.
-\begin{frame}{Garantias}
+\begin{frame}{Modelo de falhas e garantias}
   \begin{columns}[T]
-    \begin{column}{0.46\textwidth}
-      \centering
-      \resizebox{\linewidth}{!}{\input{figures/limite.tex}}
-    \end{column}
-    \begin{column}{0.54\textwidth}
+    \begin{column}{0.5\textwidth}
       \footnotesize
-      \textbf{Do protocolo}~\cite{stoica2003chord}
+      \textbf{Modelo de falhas}
+      \begin{itemize}
+        \item Falha por parada (\emph{crash-stop}): quem para não volta; ao reiniciar, tem o
+              mesmo id, mas está vazio
+        \item TCP entre nós vivos; um \emph{timeout} indica falha
+        \item Fora do modelo: partição e nós bizantinos
+      \end{itemize}
+      \vspace{0.5em}
+      \centering
+      \resizebox{0.9\linewidth}{!}{\input{figures/limite.tex}}
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \footnotesize
+      \textbf{Garantias do protocolo}~\cite{stoica2003chord}
       \begin{itemize}
         \item Após a última entrada, os sucessores formam um ciclo com todos (Teorema~IV.3)
-        \item $O(\log N)$ nós contatados com fingers corretos (Teorema~IV.2); só com sucessores
-              corretos, acerta em $O(N)$
+        \item $O(\log N)$ nós contatados com fingers corretos (Teorema~IV.2)
       \end{itemize}
-      \textbf{Da nossa implementação} ($r = R = 3$)
+      \vspace{0.5em}
+      \textbf{Garantias da nossa implementação} ($r = R = 3$)
       \begin{itemize}
-        \item Anel conectado com até 2 falhas seguidas entre duas estabilizações, com pelo
-              menos 4 nós vivos~\cite{zave2017reasoning}
-        \item Escrita com \op{replicas = 3} sobrevive a 2 falhas nas suas réplicas
-        \item Réplicas convergem; com o anel estável, a leitura vê a última escrita confirmada
+        \item Anel conectado com até 2 falhas seguidas, com pelo menos 4 nós
+              vivos~\cite{zave2017reasoning}
+        \item Escrita confirmada nas 3 cópias sobrevive a 2 falhas
+        \item Réplicas convergem para a versão mais alta
       \end{itemize}
     \end{column}
   \end{columns}
