@@ -19,11 +19,11 @@
   \node[caixa] (idx) at (0,0) {índice};
   \foreach \n in {esq30, esq90, esq150, esqb, esqh} { \draw[aresta] (idx) -- (\n); }
   \draw[pedido] (esqc) to[bend left=30]
-    node[pos=0.5, fill=white, inner sep=1pt] {\passo{1}} (idx);
+    node[pos=0.5, passo] {1} (idx);
   \draw[resposta] (idx) to[bend left=30]
-    node[pos=0.5, fill=white, inner sep=1pt] {\passo{2}} (esqc);
+    node[pos=0.5, passo] {2} (esqc);
   \draw[recuperacao] (esqc) to[bend right=25]
-    node[pos=0.5, fill=white, inner sep=1pt] {\passonovo{3}} (esqh);
+    node[pos=0.5, passonovo] {3} (esqh);
   \node[titulo] at (0, 2.6) {Funciona};
   % Direita: o índice caiu.
   \node[caixa, draw=falhacor, text=falhacor] (idx2) at (6.2,0) {índice};
