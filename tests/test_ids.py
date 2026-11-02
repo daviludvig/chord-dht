@@ -44,7 +44,7 @@ class ReferenceRing(unittest.TestCase):
                 self.assertEqual(node_id("127.0.0.1", port), id_)
 
     def test_reference_key(self):
-        self.assertEqual(chord_hash("kw:clerval"), 105)
+        self.assertEqual(chord_hash("kw:curiosity"), 105)
 
 
 class Properties(unittest.TestCase):

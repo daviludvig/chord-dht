@@ -113,7 +113,7 @@ the same ring:
 The base port 7400 was chosen because these eight ids are spread evenly (no gap
 above 50); any port works.
 
-Worked example, used in the slides: `chord_hash("kw:clerval") = 105`, so its
+Worked example, used in the slides: `chord_hash("kw:curiosity") = 105`, so its
 owner is node 128 and its replica set is `{128, 178, 191}`. A lookup started at
 node 1 visits 1 → 85: node 1's closest finger before 105 is 85, and node 85
 answers because `in_half_open(105, 85, 128)`. Started at node 233, the same
@@ -324,7 +324,7 @@ Request `{"keys": bool}` (default `false`). Response:
  "node": NodeRef, "predecessor": NodeRef|null, "successors": [NodeRef, ...],
  "fingers": [NodeRef|null, "... M entries ..."],
  "items": {"primary": 12, "replica": 25},
- "keys": [{"key": "kw:clerval", "id": 105, "version": [5, 128], "primary": true}]}
+ "keys": [{"key": "kw:curiosity", "id": 105, "version": [5, 128], "primary": true}]}
 ```
 
 `keys` is present only when requested. `primary` means the key passes §8.3 on
@@ -519,7 +519,7 @@ finger fix.
 ### 8.1 Items and versions
 
 ```json
-{"key": "kw:clerval", "value": ["a1b2c3", "d4e5f6"], "version": [5, 128]}
+{"key": "kw:curiosity", "value": ["a1b2c3", "d4e5f6"], "version": [5, 128]}
 ```
 
 `version` is `[counter, writer_id]`: `counter` grows by one on every write to
@@ -607,7 +607,7 @@ stabilize round, `s` loses `o` as predecessor (§7.5) and gets `o`'s predecessor
 through `NOTIFY` (§7.4). Its range now covers `k`, the predecessor change
 triggers a push, and `k` reaches the node that has just entered the replica set.
 In the reference ring, after node 128 crashes, node 178 becomes the owner of
-`kw:clerval` and pushes it to 191, which has it already, and to 233, which did
+`kw:curiosity` and pushes it to 191, which has it already, and to 233, which did
 not.
 
 ### 8.8 Handoff on join
@@ -731,7 +731,7 @@ HH:MM:SS.mmm n<id> <EVENT> <details>
 14:02:11.871 n178 PRED 128 -> null
 14:02:12.310 n178 PRED null -> 85
 14:02:12.312 n178 REPL push 14 items -> 191, 233
-14:02:15.020 n178 PUT kw:clerval v[6,178] replicas=3
+14:02:15.020 n178 PUT kw:curiosity v[6,178] replicas=3
 ```
 
 | Event     | When                                                   |
@@ -852,7 +852,7 @@ shorter than 3 letters and the stop words in `app/book.py` removed.
 
 ### 13.3 Search
 
-`search clerval death` reads `kw:clerval` and `kw:death` (two lookups that end at
+`search curiosity fire` reads `kw:curiosity` and `kw:fire` (two lookups that end at
 nodes 128 and 178 in the reference ring), intersects the two lists, and reads
 `doc:<id>` for each result. For each term it prints the owner, the lookup path
 and the replica answers, so the audience sees which nodes did the work. For each

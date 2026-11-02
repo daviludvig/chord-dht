@@ -35,11 +35,11 @@ python3 -m chord.cli lookup greeting
 # the example application; the book is not in the repository, so download it first
 curl -fL --create-dirs -o run/frankenstein.txt https://www.gutenberg.org/cache/epub/84/pg84.txt
 python3 -m app.library index run/frankenstein.txt
-python3 -m app.library search clerval death
+python3 -m app.library search curiosity fire
 
-# crash the owner of kw:clerval (node 128) and search again
+# crash the owner of kw:curiosity (node 128) and search again
 python3 scripts/ring.py kill 7404
-python3 -m app.library search clerval death
+python3 -m app.library search curiosity fire
 
 python3 scripts/ring.py down
 ```
