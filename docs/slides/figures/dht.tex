@@ -12,8 +12,8 @@
   \node[draw, rounded corners=2pt, font=\small, minimum width=1.5cm, minimum height=0.8cm] (h) at (0, 0) {hash};
   \draw[setaok] (k1) -- ([xshift=-3mm]h.north);
   \draw[setaerro] (k2) -- ([xshift=-3mm]h.south);
-  \draw[draw=black!25, rounded corners=4pt] (3.1, -2.9) rectangle (5.9, 2.9);
-  \node[font=\small, text=black!60] at (4.5, 3.2) {nós};
+  \draw[draw=black!25, rounded corners=4pt] (3.1, -2.9) rectangle (6.15, 2.9);
+  \node[font=\small, text=black!60] at (4.6, 3.2) {nós};
   \foreach \n/\y in {a/2.3, b/1.15, c/0, d/-1.15, e/-2.3} {
     \node[no, minimum size=3mm] (\n) at (3.6, \y) {};
   }
@@ -22,5 +22,5 @@
   \draw[setaok, shorten >=3pt] (h.east) -- node[above, rotulo, text=chavecor, pos=0.45] {105} (b);
   \draw[setaerro, shorten >=3pt] (h.east) -- node[below, rotulo, text=falhacor, pos=0.45] {202} (d);
   \node[font=\footnotesize, text=chavecor, right=1pt, align=left] at (b) {tem os dados\\de curiosity};
-  \node[font=\footnotesize, text=falhacor, right=1pt, align=left] at (d) {sem os dados\\de curiosity};
+  \node[font=\footnotesize, text=falhacor, right=1pt, align=left] at (d) {tem os dados\\de curious,\\não de curiosity};
 \end{tikzpicture}
