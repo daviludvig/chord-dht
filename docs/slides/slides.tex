@@ -154,18 +154,23 @@
       \resizebox{\linewidth}{!}{\input{figures/ids.tex}}
     \end{column}
     \begin{column}{0.46\textwidth}
-      \small
+      \footnotesize
       \begin{itemize}
-        \item O anel tem $2^m$ posições; nos exemplos, $m = 8$: de 0 a 255
-        \item O hash dá a posição de cada um, o seu \textbf{id}:
+        \item Para saber que nó guarda cada chave, é preciso compará-los: por isso os dois
+              ganham um número, o \textbf{id}, que é sua posição no anel
+        \item O SHA-1 dá 160 bits, e o id fica com $m$ deles~\cite{stoica2003chord}:
           \begin{itemize}
-            \item $\mathit{id}(\text{nó}) = \text{SHA-1}(\text{IP})$
-            \item $\mathit{id}(\text{chave}) = \text{SHA-1}(\text{chave})$
+            \item $\mathit{id}(\text{nó}) = \text{SHA-1}(\text{IP}) \bmod 2^m$
+            \item $\mathit{id}(\text{chave}) = \text{SHA-1}(\text{chave}) \bmod 2^m$
           \end{itemize}
-        \item $m$ grande o bastante para colisões serem desprezíveis~\cite{stoica2003chord}
+        \item Nos exemplos, $m = 8$: 256 posições, de 0 a 255. Na prática, $m$ é grande,
+              para evitar colisões
       \end{itemize}
-      \vspace{0.4em}
-      \textbf{Por que os dois têm id?} Para caírem no mesmo anel e poderem ser comparados.
+      \vspace{0.3em}
+      \textbf{Exemplo}\\
+      \scriptsize
+      \op{SHA-1("kw:curiosity")} $=$ \op{41eb...7869}\\
+      \op{41eb...7869} $\bmod 256 =$ \textbf{105}
     \end{column}
   \end{columns}
 \end{frame}
@@ -266,12 +271,16 @@
       antes dele: pergunta ao 85
 
       \vspace{0.5em}
-      \passo{2} O 105 está entre o 85 e o sucessor dele, 128: o 85 responde ``o dono é o 128''
+      \passo{2} O 105 está entre o 85 e o sucessor dele, 128. A resposta volta ao nó 1:
+      ``o dono é o 128''
+
+      \vspace{0.5em}
+      \passonovo{3} O nó 1 vai direto ao 128 buscar o dado
 
       \vspace{0.5em}
       \begin{itemize}
-        \item Se ainda estivesse longe, o 85 indicaria um atalho dele, e a busca continuaria
-        \item Aqui, quem busca pergunta a um nó por vez (busca iterativa)
+        \item Se ainda estivesse longe, o 85 indicaria um atalho dele, e o nó 1 continuaria
+        \item Quem busca pergunta a um nó por vez: é a busca iterativa
       \end{itemize}
     \end{column}
   \end{columns}
@@ -359,7 +368,7 @@
         \item Python 3, só a biblioteca padrão
         \item Cada nó é um processo: servidor TCP, uma thread por conexão
         \item Mensagem = um objeto JSON por linha
-        \item $m = 8$ e $\mathit{id}(\text{nó}) = \text{SHA-1}(\op{ip:porta})$, para vários nós numa máquina
+        \item $m = 8$ e $\mathit{id}(\text{nó}) = \text{SHA-1}(\op{ip:porta}) \bmod 256$, para vários nós numa máquina
         \item Lista de $r = 3$ sucessores, inteira desde a entrada~\cite{zave2017reasoning}
         \item \op{stabilize} e \op{check\_predecessor} a cada 1 s; \op{fix\_fingers} a cada 0,5 s
         \item Regra: nunca segurar o \emph{lock} do nó durante uma chamada
