@@ -151,7 +151,15 @@
   \begin{columns}[T]
     \begin{column}{0.54\textwidth}
       \centering
-      \resizebox{\linewidth}{!}{\input{figures/ids.tex}}
+      \resizebox{0.9\linewidth}{!}{\input{figures/ids.tex}}
+
+      \vspace{0.3em}
+      \raggedright
+      \scriptsize
+      \textbf{Chave} \op{"kw:curiosity"}\\
+      SHA-1 $=$ \op{41eb...7869}, e $\bmod 256 =$ \textbf{105}\\[0.5em]
+      \textbf{Nó} \op{"127.0.0.1:7404"}\\
+      SHA-1 $=$ \op{6f7f...b980}, e $\bmod 256 =$ \textbf{128}
     \end{column}
     \begin{column}{0.46\textwidth}
       \footnotesize
@@ -166,11 +174,6 @@
         \item Nos exemplos, $m = 8$: 256 posições, de 0 a 255. Na prática, $m$ é grande,
               para evitar colisões
       \end{itemize}
-      \vspace{0.3em}
-      \textbf{Exemplo}\\
-      \scriptsize
-      \op{SHA-1("kw:curiosity")} $=$ \op{41eb...7869}\\
-      \op{41eb...7869} $\bmod 256 =$ \textbf{105}
     \end{column}
   \end{columns}
 \end{frame}
