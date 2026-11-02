@@ -14,8 +14,8 @@
   \draw[pedido] (srv) -- (thr);
   \draw[seta, {Latex[length=1.8mm, width=1.4mm]}-{Latex[length=1.8mm, width=1.4mm]}, shorten >=2pt, shorten <=2pt] (thr) -- (st);
   \draw[pedido] (mt) -| (st);
-  \node[caixa, minimum height=0.7cm] (o) at (-2.75, 0.15) {outro nó};
-  \draw[pedido] (o) -- node[pos=0.42, above=1pt, font=\scriptsize] {pedido em JSON} (srv);
-  \draw[resposta] (thr.north) -- (4.6, 1.42) -- (-2.75, 1.42) -- (o.north);
-  \node[font=\scriptsize, above=1pt] at (-1.1, 1.42) {resposta em JSON};
+  \node[caixa, minimum height=0.7cm] (o) at (-3.3, 0.15) {outro nó};
+  \draw[pedido] (o) -- node[pos=0.45, above=1pt, font=\scriptsize] {pedido em JSON} (srv);
+  \draw[resposta] (thr.north) -- (4.6, 1.42) -- (-3.3, 1.42) -- (o.north);
+  \node[font=\scriptsize, above=1pt] at (-1.45, 1.42) {resposta em JSON};
 \end{tikzpicture}
