@@ -1,0 +1,20 @@
+% Uma busca que passa por dois nós: o 233 procura o id 105. O 41 não sabe e indica o
+% 85, e o 85 sabe a resposta. Em cima da seta, o que a mensagem quer dizer; embaixo,
+% o JSON que passa na rede.
+\begin{tikzpicture}
+  \tikzset{fala/.style={font=\footnotesize, above=1pt},
+           json/.style={font=\scriptsize\ttfamily, below=1pt, text=black!70},
+           ator/.style={draw, rounded corners=3pt, font=\footnotesize\bfseries, inner sep=5pt, minimum width=2cm}}
+  \node[ator] (a) at (0, 0) {Nó 233};
+  \node[ator] (b) at (6.2, 0) {Nó 41};
+  \node[ator] (c) at (12.4, 0) {Nó 85};
+  \draw[black!30, dashed] (a.south) -- (0, -5.5);
+  \draw[black!30, dashed] (b.south) -- (6.2, -5.5);
+  \draw[black!30, dashed] (c.south) -- (12.4, -5.5);
+  % O 41 não sabe.
+  \draw[pedido, shorten >=0pt, shorten <=0pt] (0, -0.95) -- node[fala] {Quem é o dono do 105?} node[json] {\{"op":"LOOKUP\_STEP","id":105\}} (6.2, -0.95);
+  \draw[resposta, shorten >=0pt, shorten <=0pt] (6.2, -2.05) -- node[fala] {Não sei: pergunte ao 85} node[json] {\{"done":false,"candidates":[85]\}} (0, -2.05);
+  % O 85 sabe.
+  \draw[pedido, shorten >=0pt, shorten <=0pt] (0, -3.3) -- node[pos=0.25, fala] {Quem é o dono do 105?} node[pos=0.25, json] {\{"op":"LOOKUP\_STEP","id":105\}} (12.4, -3.3);
+  \draw[resposta, shorten >=0pt, shorten <=0pt, draw=recuperacor] (12.4, -4.5) -- node[pos=0.25, fala, text=recuperacor] {É o 128} node[pos=0.25, json] {\{"done":true,"successors":[128,...]\}} (0, -4.5);
+\end{tikzpicture}
