@@ -1,14 +1,17 @@
-% Falha por parada: o nó funciona até parar e não volta. Reiniciar cria um nó novo,
-% vazio, e uma suspeita vem de um timeout sem resposta.
+% Falha por parada: o nó funciona até parar e nunca volta. Reiniciar o processo não
+% traz o nó de volta: cria outro nó, que começa vazio.
 \begin{tikzpicture}
-  \tikzset{rot/.style={font=\scriptsize}}
-  \draw[-{Latex[length=2mm, width=1.5mm]}, draw=black!40] (0, -0.45) -- (6.6, -0.45) node[right, rot, text=black!60] {tempo};
-  \draw[line width=2pt] (0.2, 0.75) -- (2.8, 0.75);
-  \node[morto] at (2.8, 0.75) {};
-  \node[rot, above=2pt] at (1.4, 0.75) {o nó funciona};
-  \node[rot, above=3pt, text=falhacor] at (2.8, 0.85) {parou};
-  \draw[black!30, dashed] (2.95, 0.75) -- (6.2, 0.75);
-  \node[rot, text=black!55, above=1pt] at (4.6, 0.75) {não volta};
-  \draw[line width=2pt, draw=recuperacor] (3.9, 0.3) -- (6.2, 0.3);
-  \node[rot, text=recuperacor, below=1pt] at (5.05, 0.3) {reinício: nó novo, vazio};
+  \tikzset{rot/.style={font=\footnotesize}, nome/.style={font=\footnotesize\bfseries, anchor=east}}
+  \node[nome] at (1.5, 1) {Nó antigo};
+  \draw[line width=2pt] (1.7, 1) -- (4.2, 1);
+  \node[rot, above=2pt] at (2.95, 1) {funciona};
+  \node[morto] at (4.2, 1) {};
+  \node[rot, above=4pt, text=falhacor] at (4.2, 1) {parou};
+  \draw[black!35, dashed, line width=0.8pt] (4.4, 1) -- (9, 1);
+  \node[rot, above=2pt, text=black!60] at (6.7, 1) {nunca volta};
+  \node[nome, text=recuperacor] at (1.5, 0) {Nó novo};
+  \draw[line width=2pt, draw=recuperacor] (5.2, 0) -- (9, 0);
+  \node[rot, above=2pt, text=recuperacor] at (7.1, 0) {reiniciar cria outro nó, vazio};
+  \draw[-{Latex[length=2mm, width=1.5mm]}, draw=black!40] (1.7, -0.55) -- (9.1, -0.55);
+  \node[rot, text=black!60, anchor=north east] at (9.1, -0.6) {tempo};
 \end{tikzpicture}
