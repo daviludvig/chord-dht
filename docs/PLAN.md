@@ -150,13 +150,14 @@ did not implement, and use #14 to drill the questions below.
 Twelve minutes at most, so the slides carry diagrams and the speaker carries
 the detail. The deck is `docs/slides/slides.tex` (#13). The audience may not know
 the problem, so the talk opens with figures: the problem first, then each of the
-three answers with a figure of why it is not enough. Then comes the theory of
-Chord, with no mention of our choices, and only then our implementation.
+three answers with a figure of why it is not enough. The third answer is the DHT in
+general, and Chord comes after it, as one DHT among others. Then comes the theory
+of Chord, with no mention of our choices, and only then our implementation.
 
 | Part                                   | Time  | Track |
 | -------------------------------------- | ----- | ----- |
 | Problem: finding a key among N peers; index server, flooding, DHT | 1.5 min | C |
-| Consistent hashing, fingers, a lookup on the reference ring | 2 min | A |
+| Chord as a DHT, consistent hashing, fingers, a lookup on the reference ring | 2 min | A |
 | Join and stabilization                 | 1 min | A |
 | Failures and replication in Chord      | 0.5 min | B |
 | Our implementation: processes, messages, threads, constants | 0.5 min | C |
@@ -193,10 +194,11 @@ curl -fL --create-dirs -o run/frankenstein.txt https://www.gutenberg.org/cache/e
 python3 -m app.library index run/frankenstein.txt
 ```
 
-The ring's numbers do not change. `kw:clerval` hashes to 105, so its owner is
+The ring's numbers do not change. `kw:curiosity` hashes to 105, so its owner is
 128, its replica set is `{128, 178, 191}`, and after 128 crashes the set is
-`{178, 191, 233}`. `search clerval death` asks nodes 128 and 178 (`kw:death` is
-148) and returns about eight passages.
+`{178, 191, 233}`. `search curiosity fire` asks nodes 128 and 178 (`kw:fire` is
+131) and returns about three passages. The keys on the slides are words a Brazilian
+audience reads easily, such as `curiosity`, and not names from the book.
 
 ## Course alignment
 

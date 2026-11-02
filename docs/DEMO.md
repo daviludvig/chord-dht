@@ -12,11 +12,11 @@ can connect what is on the screen to what the talk has just explained.
 | 1 | The ring starts, `cli ring`, `JOIN` lines | Hashing, Entrada |
 | 2 | The book is indexed, with `replicas=3` | Nossa replicação |
 | 3 | A lookup from node 1 shows the path `1 → 85` and owner 128 | Busca |
-| 4 | `search clerval death` asks nodes 128 and 178 | Aplicação |
+| 4 | `search curiosity fire` asks nodes 128 and 178 | Aplicação |
 | 5 | Node 128 is killed | Falha, marker 2 |
 | 6 | `FAIL` and `SUCC` on node 85; `PRED` and `REPL` on node 178 | Falha, markers 3, 4 and 5 |
 | 7 | The same search answers at once, from 178 and 191 | Falha, marker 6 |
-| 8 | The replica set of `kw:clerval` is now `{178, 191, 233}` | Falha, marker 5 |
+| 8 | The replica set of `kw:curiosity` is now `{178, 191, 233}` | Falha, marker 5 |
 
 ## Commands
 
@@ -31,10 +31,10 @@ curl -fL --create-dirs -o run/frankenstein.txt https://www.gutenberg.org/cache/e
 python3 -m app.library index run/frankenstein.txt
 
 # step 3; port 7402 is node 1, the start of the lookup on the slide
-python3 -m chord.cli --node 127.0.0.1:7402 lookup kw:clerval
+python3 -m chord.cli --node 127.0.0.1:7402 lookup kw:curiosity
 
 # step 4
-python3 -m app.library search clerval death
+python3 -m app.library search curiosity fire
 
 # step 5
 python3 scripts/ring.py kill 7404
@@ -44,10 +44,10 @@ grep -E 'FAIL|SUCC' run/logs/node-7407.log
 grep -E 'PRED|REPL' run/logs/node-7401.log
 
 # step 7
-python3 -m app.library search clerval death
+python3 -m app.library search curiosity fire
 
 # step 8
-python3 -m chord.cli lookup kw:clerval
+python3 -m chord.cli lookup kw:curiosity
 
 python3 scripts/ring.py down
 ```
