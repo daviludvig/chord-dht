@@ -446,8 +446,12 @@
   \footnotesize
   Regra: nunca segurar o \emph{lock} durante uma chamada remota, para evitar impasse
 
-  \vspace{0.5em}
+  \vspace{0.3em}
   \scriptsize
+  \op{→ \{"op":"PING"\}} \hspace{1em}
+  \op{← \{"ok":true,"node":\{"id":128,...\},"m":8,"version":1\}}
+
+  \vspace{0.3em}
   \begin{tabular}{@{}l@{\hspace{0.6em}}l@{\hspace{0.8em}}l@{\hspace{0.6em}}l@{}}
     \toprule
     Linguagem & Python 3, biblioteca padrão & $r$ e $R$ & 3; lista inteira ao entrar~\cite{zave2017reasoning} \\
