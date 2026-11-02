@@ -85,16 +85,31 @@ and presents the part of the talk it built.
 
 #5, #13 and #14 belong to everyone.
 
-The modules of tracks A, B and C live under `chord/`. `core/` is the base that
-every other module imports and it imports nothing above it: constants, ids, log
-and wire. `ring/` holds `routing.py` and `maintenance.py`; `data/` holds
-`storage.py` and `replication.py`. The programs stay at the top, so the commands
-do not change: `node.py`, `client.py` and `cli.py`. Each module is created by the
-issue that implements it, in the place given here; there are no placeholders.
+```
+chord/
+├── core/    constants, ids, log, wire, noderef
+├── ring/    routing, maintenance
+├── data/    storage, replication
+├── node/    __main__, state, handlers
+├── client.py
+└── cli.py
+app/         book, library
+tests/       cluster, oracle, test_*
+```
 
-`chord/node.py` — the server, the request dispatch and the maintenance thread —
-is written together in #5. After that, each track only adds a handler or a
-periodic task to it; agree in the PR thread before changing anything else in it.
+The modules of tracks A, B and C live under `chord/`. `core/` is the base that
+every other module imports, and it imports nothing above it. `ring/` and `data/`
+never import `chord.node`: they receive the node as a parameter, which keeps the
+imports free of cycles. Each module is created by the issue that implements it,
+in the place given here; there are no placeholders.
+
+`chord/node/` — the state and its lock, the outgoing calls, the request dispatch
+and the maintenance thread — is written together in #5, along with
+`core/noderef.py` and `tests/cluster.py`. `__main__.py` keeps the command
+`python3 -m chord.node` working and holds only the flags and the start, because
+a module run with `-m` is loaded a second time when something imports it. After
+#5, each track only adds a handler or a periodic task to `chord/node/`; agree in
+the PR thread before changing anything else in it.
 
 ## Sequencing
 
