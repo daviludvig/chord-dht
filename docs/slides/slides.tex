@@ -146,8 +146,32 @@
   \end{columns}
 \end{frame}
 
-% Trilha A, 0,75 min.
-\begin{frame}{Hashing consistente}
+% Trilha A, 0,25 min.
+\begin{frame}{Um lugar no anel para nós e chaves}
+  \begin{columns}[T]
+    \begin{column}{0.54\textwidth}
+      \centering
+      \resizebox{\linewidth}{!}{\input{figures/ids.tex}}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \small
+      \begin{itemize}
+        \item O anel tem $2^m$ posições; nos exemplos, $m = 8$: de 0 a 255
+        \item O hash dá a posição de cada um, o seu \textbf{id}:
+          \begin{itemize}
+            \item $\mathit{id}(\text{nó}) = \text{SHA-1}(\text{IP})$
+            \item $\mathit{id}(\text{chave}) = \text{SHA-1}(\text{chave})$
+          \end{itemize}
+        \item $m$ grande o bastante para colisões serem desprezíveis~\cite{stoica2003chord}
+      \end{itemize}
+      \vspace{0.4em}
+      \textbf{Por que os dois têm id?} Para caírem no mesmo anel e poderem ser comparados.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% Trilha A, 0,5 min.
+\begin{frame}{Hashing consistente: quem guarda cada chave}
   \begin{columns}[T]
     \begin{column}{0.5\textwidth}
       \centering
@@ -156,15 +180,9 @@
     \begin{column}{0.5\textwidth}
       \small
       \begin{itemize}
-        \item Ids de $m$ bits num anel módulo $2^m$~\cite{karger1997consistent,stoica2003chord}
-          \begin{itemize}
-            \item $\mathit{id}(\text{nó}) = \text{SHA-1}(\text{IP})$
-            \item $\mathit{id}(\text{chave}) = \text{SHA-1}(\text{chave})$
-          \end{itemize}
-        \item $m$ grande o bastante para colisões serem desprezíveis; nos exemplos, $m = 8$,
-              ids de 0 a 255
         \item A chave $k$ fica em $\mathit{successor}(k)$: o primeiro nó
-              em $k$ ou depois, no sentido horário
+              em $k$ ou depois, no sentido horário~\cite{karger1997consistent,stoica2003chord}
+        \item Na figura, \op{curiosity} (105) fica no nó 128, e \op{poison} (68), no 85
         \item Quando um nó entra ou sai, só as chaves de um intervalo mudam de dono
               (Teorema~IV.1)
       \end{itemize}
@@ -202,28 +220,31 @@
     \end{column}
     \begin{column}{0.44\textwidth}
       \small
-      Uma pequena lista de \textbf{atalhos}: cada nó olha para pontos cada vez mais longe e
-      guarda o primeiro nó em cada ponto ou depois
-      \vspace{0.4em}
+      Uma pequena lista de \textbf{atalhos}: o nó soma 1, 2, 4, 8... ao seu id e guarda o
+      primeiro nó que existe a partir de cada ponto
 
+      \vspace{0.5em}
       \centering
       \scriptsize
-      \begin{tabular}{ccc}
+      \begin{tabular}{@{}ll@{}}
         \toprule
-        $i$ & Olha para & Atalho \\
+        \textbf{Nó 1 olha para} & \textbf{Primeiro nó} \\
         \midrule
-        1 & $1 + 1 = 2$ & 41 \\
-        2 & $1 + 2 = 3$ & 41 \\
-        3 & $1 + 4 = 5$ & 41 \\
-        4 & $1 + 8 = 9$ & 41 \\
-        5 & $1 + 16 = 17$ & 41 \\
-        6 & $1 + 32 = 33$ & 41 \\
-        7 & $1 + 64 = 65$ & 85 \\
-        8 & $1 + 128 = 129$ & 178 \\
+        2, 3, 5, 9, 17, 33 & 41 \\
+        65 & 85 \\
+        129 & 178 \\
         \bottomrule
       \end{tabular}
 
+      \vspace{0.5em}
+      \raggedright
+      \small
+      41, 85 e 178 não têm nada de especial: são só os nós que existem depois desses pontos
+      (o 128 fica antes do 129). Com mais nós, haveria mais atalhos diferentes.
+
       \vspace{0.4em}
+      \centering
+      \footnotesize
       $\mathit{finger}[i] = \mathit{successor}(n + 2^{i-1})$
     \end{column}
   \end{columns}

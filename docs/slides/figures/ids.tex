@@ -1,0 +1,10 @@
+% Nó e chave recebem um id no mesmo anel, e por isso podem ser comparados: a chave
+% de id 105 fica no primeiro nó depois dela, o de id 128.
+\begin{tikzpicture}
+  \tikzset{n128/.style={dono}, r128/.style={font=\scriptsize\bfseries, text=white}}
+  \desenhaanel
+  \node[chave] (k105) at ({\angulo{105}}:\raio) {};
+  \arcochave{105}{128}
+  \node[font=\scriptsize, text=chavecor, anchor=west] at ({\angulo{105}}:{\raio+0.15}) {id(chave) = 105};
+  \node[font=\scriptsize\bfseries, text=chavecor, anchor=north] at ({\angulo{128}}:{\raio+0.12}) {id(nó) = 128};
+\end{tikzpicture}
