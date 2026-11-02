@@ -9,10 +9,10 @@
   \node[rot, below=3pt] at (p) {predecessor};
   \node[rot, below=3pt] at (s) {sucessor};
   \node[rot, above=3pt] at (f) {nó distante};
-  \draw[msg] (n) to[bend left=20] node[pos=0.5, fill=white, inner sep=1pt] {\passo{1}} (s);
+  \draw[msg] (n) to[bend left=20] node[pos=0.5, passo] {1} (s);
   \draw[msg, dashed] (s) to[bend left=20] (n);
-  \draw[msg] (n) -- node[pos=0.5, fill=white, inner sep=1pt] {\passo{2}} (p);
-  \draw[msg] (n) -- node[pos=0.5, fill=white, inner sep=1pt] {\passo{3}} (f);
+  \draw[msg] (n) -- node[pos=0.5, passo] {2} (p);
+  \draw[msg] (n) -- node[pos=0.5, passo] {3} (f);
   \draw[-{Latex[length=1.8mm, width=1.4mm]}, draw=black!55, line width=0.6pt]
     (0.05, 0.38) arc[start angle=-30, end angle=260, radius=0.36];
   \node[rot, text=black!60] at (-0.34, 1.12) {sempre};
