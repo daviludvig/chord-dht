@@ -450,16 +450,7 @@
   \begin{columns}[T]
     \begin{column}{0.54\textwidth}
       \centering
-      \resizebox{0.82\linewidth}{!}{\input{figures/cenario.tex}}
-
-      \vspace{0.3em}
-      \raggedright
-      \footnotesize
-      \textbf{Por que o 41 responde 85?} É o último dos seus atalhos antes do 105
-
-      \vspace{0.2em}
-      \centering
-      \resizebox{0.95\linewidth}{!}{\input{figures/atalhos41.tex}}
+      \resizebox{\linewidth}{!}{\input{figures/cenario.tex}}
     \end{column}
     \begin{column}{0.46\textwidth}
       \small
@@ -468,8 +459,9 @@
       \vspace{0.6em}
       \textbf{Achar o dono}\\[0.2em]
       \footnotesize
-      \passo{1} O 233 pergunta ao 41\\[0.15em]
+      \passo{1} O 233 olha seus atalhos: o mais próximo antes do 105 é o 41, e pergunta a ele\\[0.15em]
       \passo{2} ``Não sei: pergunte ao 85''\\[0.15em]
+      {\scriptsize\color{black!65}\hspace*{1em}\tikz[baseline=(n.base)]\node[passo, fill=black!45] (n) {2.1}; O 85 é o último atalho do 41 antes do 105}\\[0.15em]
       \passo{3} O 233 pergunta ao 85\\[0.15em]
       \passo{4} ``É o 128''
 
