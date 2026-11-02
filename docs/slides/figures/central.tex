@@ -1,0 +1,33 @@
+% Índice central: à esquerda, a busca funciona passando pelo servidor; à direita,
+% o servidor falha e ninguém mais acha nada, embora os dados continuem nos nós.
+\begin{tikzpicture}
+  \tikzset{aresta/.style={draw=black!25, line width=0.5pt},
+           titulo/.style={font=\scriptsize\bfseries}}
+  \foreach \dx/\nome in {0/esq, 6.2/dir} {
+    \begin{scope}[xshift=\dx cm]
+      \foreach \a in {30, 90, 150} {
+        \node[no] (\nome\a) at (\a:2.1) {};
+      }
+      \node[no] (\nome c) at (210:2.1) {};
+      \node[no, dono] (\nome h) at (330:2.1) {};
+      \node[no] (\nome b) at (270:2.1) {};
+      \node[rotulono, left=1pt] at (\nome c) {cliente};
+      \node[rotulochave, right=1pt] at (\nome h) {\scriptsize tem $k$};
+    \end{scope}
+  }
+  % Esquerda: o índice responde.
+  \node[caixa] (idx) at (0,0) {índice};
+  \foreach \n in {esq30, esq90, esq150, esqb, esqh} { \draw[aresta] (idx) -- (\n); }
+  \draw[pedido] (esqc) to[bend left=30]
+    node[pos=0.5, fill=white, inner sep=1pt] {\passo{1}} (idx);
+  \draw[resposta] (idx) to[bend left=30]
+    node[pos=0.5, fill=white, inner sep=1pt] {\passo{2}} (esqc);
+  \draw[recuperacao] (esqc) to[bend right=25]
+    node[pos=0.5, fill=white, inner sep=1pt] {\passonovo{3}} (esqh);
+  \node[titulo] at (0, 2.6) {Funciona};
+  % Direita: o índice caiu.
+  \node[caixa, draw=falhacor, text=falhacor] (idx2) at (6.2,0) {índice};
+  \node[morto, minimum size=7mm] at (idx2) {};
+  \draw[seta, draw=falhacor, dashed, shorten >=2pt, shorten <=2pt] (dirc) -- (idx2);
+  \node[titulo, text=falhacor] at (6.2, 2.6) {Se o índice cai};
+\end{tikzpicture}

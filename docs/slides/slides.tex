@@ -49,27 +49,83 @@
   \titlepage
 \end{frame}
 
-% Trilha C, 1 min.
-\begin{frame}{Introdução: onde está a chave?}
-  \textbf{Problema}
+% Trilha C, 0,5 min.
+\begin{frame}{O problema: onde está o dado?}
+  \begin{columns}[T]
+    \begin{column}{0.55\textwidth}
+      \centering
+      \resizebox{\linewidth}{!}{\input{figures/problema.tex}}
+    \end{column}
+    \begin{column}{0.45\textwidth}
+      \small
+      \begin{itemize}
+        \item Milhares de computadores (nós), nenhum no comando
+        \item Cada nó guarda só parte dos dados, e cada dado tem uma chave
+        \item Nós entram e saem a qualquer momento
+      \end{itemize}
+      \vspace{0.5em}
+      \textbf{Como achar o nó que tem a chave $k$?}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% Trilha C, 0,25 min.
+\begin{frame}{Resposta 1: um índice central}
+  \centering
+  \resizebox{0.9\linewidth}{!}{\input{figures/central.tex}}
+
+  \vspace{0.5em}
+  \raggedright
+  \small
   \begin{itemize}
-    \item Milhares de nós, cada um guarda parte dos dados
-    \item Quem tem a chave $k$? Sem servidor central, com nós entrando e falhando
+    \item Um servidor sabe onde está cada chave, como no Napster:
+          \passo{1} pergunta, \passo{2} resposta, \passonovo{3} o dado vem direto do nó
+    \item \textcolor{falhacor}{Se ele cai, ninguém acha mais nada}, embora os dados continuem
+          nos nós: um ponto único de falha~\cite{stoica2003chord}
   \end{itemize}
-  \textbf{Três respostas}
-  \begin{itemize}
-    \item Índice central (Napster): um ponto único de falha
-    \item Inundação (Gnutella~\cite{gnutella04}): até $O(N)$ mensagens por busca; o TTL limita
-          o alcance, e a busca pode não achar
-    \item Tabela hash distribuída (DHT) como o Chord: $O(\log N)$ saltos e, em regime
-          estável, acha toda chave que existe
-  \end{itemize}
-  \textbf{Chord}~\cite{stoica2001chord}
-  \begin{itemize}
-    \item Uma única operação: \op{lookup(k)} devolve o nó responsável por $k$
-    \item Cada nó conhece só $O(\log N)$ outros nós
-    \item Armazenamento, replicação e aplicação são construídos por cima
-  \end{itemize}
+\end{frame}
+
+% Trilha C, 0,25 min.
+\begin{frame}{Resposta 2: inundar a rede}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \centering
+      \resizebox{\linewidth}{!}{\input{figures/inundacao.tex}}
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \small
+      \begin{itemize}
+        \item Cada nó repassa a pergunta aos vizinhos, até o limite de saltos (TTL), como no
+              Gnutella~\cite{gnutella04}
+        \item Aqui, com TTL = 2 (preto: 1º salto; azul: 2º): 9 mensagens, 6 dos 8 nós
+              alcançados, e \textcolor{falhacor}{H, que tem a chave, não recebe}
+        \item Um TTL maior alcança mais nós, mas custa até $O(N)$ mensagens por
+              busca~\cite{stoica2003chord}
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% Trilha C, 0,5 min.
+\begin{frame}{Resposta 3: tabela hash distribuída (DHT)}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \centering
+      \resizebox{\linewidth}{!}{\input{figures/dht.tex}}
+    \end{column}
+    \begin{column}{0.52\textwidth}
+      \small
+      \begin{itemize}
+        \item Cada chave tem um lugar calculado, sem servidor central. No Chord,
+              \op{lookup(k)} devolve o nó responsável em $O(\log N)$
+              passos~\cite{stoica2003chord}
+        \item Cada nó conhece só $O(\log N)$ outros nós
+        \item \textcolor{falhacor}{Só acha a chave exata}: \op{kw:clerval} cai em 105, e
+              \op{kw:clerva}, quase igual, em 209, do outro lado
+        \item \textcolor{falhacor}{Exige manutenção}, porque nós entram e saem o tempo todo
+      \end{itemize}
+    \end{column}
+  \end{columns}
 \end{frame}
 
 % Trilha A, 1 min.
@@ -82,15 +138,17 @@
     \begin{column}{0.5\textwidth}
       \small
       \begin{itemize}
-        \item Ids de $m$ bits num anel módulo $2^m$~\cite{karger1997consistent}
+        \item Ids de $m$ bits num anel módulo $2^m$~\cite{karger1997consistent,stoica2003chord}
           \begin{itemize}
-            \item nó: SHA-1 do IP; aqui, de \op{ip:porta}, para rodar vários nós numa máquina
+            \item nó: SHA-1 do IP
             \item chave: SHA-1 da chave
           \end{itemize}
+        \item $m$ grande o bastante para colisões serem desprezíveis; nos exemplos, $m = 8$,
+              ids de 0 a 255
         \item A chave $k$ fica em $\mathit{successor}(k)$: o primeiro nó
               em $k$ ou depois, no sentido horário
-        \item Artigo: $m = 160$, colisões desprezíveis (§4.2 de~\cite{stoica2001chord}). Aqui: $m = 8$, ids de 0 a 255, fáceis de ler
         \item Quando um nó entra ou sai, só as chaves de um intervalo mudam de dono
+              (Teorema~IV.1)
       \end{itemize}
     \end{column}
   \end{columns}
@@ -121,8 +179,9 @@
         \item $\mathit{finger}[i] = \mathit{successor}(n + 2^{i-1})$, para $i = 1..m$
         \item Cada passo vai ao finger mais próximo \emph{antes} do alvo
         \item A distância até o alvo cai pelo menos à metade: no máximo $m$ passos
-        \item Com ids bem espalhados, $O(\log N)$ nós contatados, com alta probabilidade (Teorema~2)
-        \item Busca iterativa: quem busca pergunta a um nó por vez
+        \item Com ids bem espalhados, $O(\log N)$ nós contatados, com alta probabilidade
+              (Teorema~IV.2 de~\cite{stoica2003chord})
+        \item Aqui, iterativa: quem busca pergunta a um nó por vez
       \end{itemize}
       \vspace{0.2em}
       \scriptsize
@@ -139,37 +198,87 @@
   \textbf{Entrar no anel}
   \begin{itemize}
     \item Pede a qualquer nó conhecido: $\mathit{successor} = \op{find\_successor}(n)$
-    \item Guarda a lista recebida~\cite{zave2017reasoning}; começa sem predecessor
+    \item Começa sem predecessor; o resto vem da estabilização
   \end{itemize}
   \textbf{Tarefas periódicas de cada nó}
   \begin{itemize}
-    \item \op{stabilize} (1 s): pergunta ao sucessor quem é o predecessor dele; se estiver
+    \item \op{stabilize}: pergunta ao sucessor quem é o predecessor dele; se estiver
           entre os dois, adota-o; depois avisa com \op{notify}: ``acho que sou o teu predecessor''
-    \item \op{fix\_fingers} (0,5 s): um finger por vez, em rodízio~\cite{stoica2003chord}
-    \item \op{check\_predecessor} (1 s): \op{ping} no predecessor; se falhou, limpa o ponteiro.
-          Só existe na versão de 2003~\cite{stoica2003chord}: sem ela, um predecessor morto nunca sai
+    \item \op{fix\_fingers}: recalcula um finger por vez, em rodízio
+    \item \op{check\_predecessor}: \op{ping} no predecessor; se falhou, limpa o ponteiro,
+          para o \op{notify} poder aceitar outro
   \end{itemize}
-  \textbf{Resultado}
+  \textbf{Resultado}~\cite{stoica2003chord}
   \begin{itemize}
-    \item Algum tempo depois da última entrada, todos os sucessores estão
-          corretos (Teorema~5 de~\cite{stoica2001chord})
-    \item Só os sucessores garantem a correção; os fingers apenas aceleram (§4.3 e §5.1 de~\cite{stoica2001chord})
+    \item Algum tempo depois da última entrada, os sucessores formam um ciclo com todos
+          os nós (Teorema~IV.3)
+    \item Só os sucessores garantem a correção; os fingers apenas aceleram
   \end{itemize}
 \end{frame}
 
-% Trilha B, 1 min.
-\begin{frame}{Replicação nos sucessores}
+% Trilha B, 0,5 min.
+\begin{frame}{Falhas e replicação no Chord}
+  \textbf{Falhas}~\cite{stoica2003chord}
+  \begin{itemize}
+    \item Cada nó guarda uma lista de $r$ sucessores; se o primeiro falha, usa o próximo vivo
+    \item Se um nó falha durante uma busca, ela tenta a próxima melhor opção
+    \item Com $r = \Omega(\log N)$ e cada nó falhando com prob.~1/2, a busca ainda acha o
+          sucessor vivo (Teoremas~IV.5 e~IV.6)
+    \item Uma saída voluntária pode ser tratada como falha
+  \end{itemize}
+  \textbf{Replicação}
+  \begin{itemize}
+    \item O Chord só localiza: replicar é tarefa da aplicação~\cite{stoica2003chord}
+    \item Réplicas nos nós que sucedem a chave, como no CFS~\cite{dabek2001cfs}
+    \item A lista de sucessores avisa quando é preciso criar novas cópias
+  \end{itemize}
+\end{frame}
+
+% Trilha C, 0,5 min.
+\begin{frame}{Nossa implementação}
+  \begin{columns}[T]
+    \begin{column}{0.56\textwidth}
+      \footnotesize
+      \begin{itemize}
+        \item Python 3, só a biblioteca padrão
+        \item Cada nó é um processo: servidor TCP, uma thread por conexão
+        \item Mensagem = um objeto JSON por linha
+        \item $m = 8$ e id = SHA-1 de \op{ip:porta}, para vários nós numa máquina
+        \item Lista de $r = 3$ sucessores, inteira desde a entrada~\cite{zave2017reasoning}
+        \item \op{stabilize} e \op{check\_predecessor} a cada 1 s; \op{fix\_fingers} a cada 0,5 s
+        \item Regra: nunca segurar o \emph{lock} do nó durante uma chamada
+              remota (evita impasse no \op{stabilize}/\op{notify})
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \scriptsize
+      \begin{tabular}{@{}ll@{}}
+        \toprule
+        \textbf{Anel}      & \op{PING} \\
+                           & \op{GET\_NEIGHBORS} \\
+                           & \op{NOTIFY} \\
+        \textbf{Busca}     & \op{LOOKUP\_STEP} \\
+                           & \op{FIND\_SUCCESSOR} \\
+        \textbf{Dados}     & \op{PUT}, \op{ADD}, \op{GET} \\
+                           & \op{REPLICATE} \\
+        \textbf{Depuração} & \op{STATE} \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% Trilha B, 0,5 min.
+\begin{frame}{Nossa replicação}
   \begin{columns}[T]
     \begin{column}{0.5\textwidth}
       \centering
       \resizebox{\linewidth}{!}{\input{figures/replicacao.tex}}
     \end{column}
     \begin{column}{0.5\textwidth}
-      \footnotesize
+      \small
       \begin{itemize}
-        \item \textbf{Do artigo~\cite{stoica2001chord} (§5.2):} réplicas nos nós que sucedem a chave, como
-              faz o CFS~\cite{dabek2001cfs}. O Chord só localiza; replicar é da aplicação (§3)
-        \item \textbf{Escolhas nossas:} $R = 3$, o dono e os dois seguintes
+        \item Cada item em $R = 3$ nós: o dono e os dois seguintes
         \item O dono ordena as escritas: versão = (contador, id do dono)
         \item Responde depois que as réplicas respondem ou expiram
         \item Réplica aplica a versão maior: converge em qualquer ordem
@@ -226,22 +335,22 @@
   \textbf{Fora do modelo}
   \begin{itemize}
     \item Nós bizantinos, identidades falsas (Sybil), autenticação
-    \item Saída graciosa: uma saída é tratada como falha, como admite~\cite{stoica2003chord}
+    \item Saída graciosa: uma saída é tratada como falha
   \end{itemize}
 \end{frame}
 
 % Trilha B, 1 min.
 \begin{frame}{Garantias}
   \footnotesize
-  \textbf{Do artigo}~\cite{stoica2001chord,stoica2003chord}
+  \textbf{Do protocolo}~\cite{stoica2003chord}
   \begin{itemize}
-    \item Depois da última entrada, os sucessores ficam corretos (Teorema~5)
-    \item $O(\log N)$ nós contatados com fingers corretos, com alta probabilidade (Teorema~2);
+    \item Após a última entrada, os sucessores formam um ciclo com todos (Teorema~IV.3)
+    \item $O(\log N)$ nós contatados com fingers corretos, com alta probabilidade (Teorema~IV.2);
           só com sucessores corretos, a busca acerta em $O(N)$
-    \item Lista com $r = \Omega(\log N)$ (em 2001, $O$; corrigido em 2003) e cada nó falhando
-          com prob.~1/2: a busca acha o sucessor vivo (Teoremas~7 e~8)
+    \item Lista com $r = \Omega(\log N)$ e cada nó falhando com prob.~1/2: a busca acha o
+          sucessor vivo (Teoremas~IV.5 e~IV.6)
   \end{itemize}
-  \textbf{Da nossa conta e da nossa replicação} (com $r = R = 3$)
+  \textbf{Da nossa implementação} (com $r = R = 3$)
   \begin{itemize}
     \item Anel conectado com até 2 falhas seguidas entre duas estabilizações, com pelo
           menos $r + 1 = 4$ nós vivos~\cite{zave2017reasoning}
@@ -250,45 +359,14 @@
   \end{itemize}
   \textbf{Não garantimos}
   \begin{itemize}
-    \item Linearizabilidade durante reparos: consistência eventual, como no Dynamo~\cite{decandia2007dynamo}
-    \item Partição de rede: cada lado pode virar um anel (§7 de~\cite{stoica2001chord})
+    \item Linearizabilidade nos reparos: consistência eventual, como no Dynamo~\cite{decandia2007dynamo}
+    \item Partição: cada lado pode virar um anel, e a estabilização não os une~\cite{stoica2003chord}
     \item Correção em todo padrão de falhas: nenhuma versão publicada até 2012 é
           correta; entradas e falhas podem desordenar o anel ou dividi-lo~\cite{zave2012lightweight}
   \end{itemize}
 \end{frame}
 
-% Trilha C, 0,5 min.
-\begin{frame}{Implementação}
-  \begin{columns}[T]
-    \begin{column}{0.52\textwidth}
-      \small
-      \begin{itemize}
-        \item Python 3, só a biblioteca padrão
-        \item Cada nó é um processo: servidor TCP, uma thread por conexão
-        \item Mensagem = um objeto JSON por linha
-        \item Regra: nunca segurar o \emph{lock} do nó durante uma chamada
-              remota (evita impasse no \op{stabilize}/\op{notify})
-      \end{itemize}
-    \end{column}
-    \begin{column}{0.48\textwidth}
-      \scriptsize
-      \begin{tabular}{@{}ll@{}}
-        \toprule
-        \textbf{Anel}      & \op{PING} \\
-                           & \op{GET\_NEIGHBORS} \\
-                           & \op{NOTIFY} \\
-        \textbf{Busca}     & \op{LOOKUP\_STEP} \\
-                           & \op{FIND\_SUCCESSOR} \\
-        \textbf{Dados}     & \op{PUT}, \op{ADD}, \op{GET} \\
-                           & \op{REPLICATE} \\
-        \textbf{Depuração} & \op{STATE} \\
-        \bottomrule
-      \end{tabular}
-    \end{column}
-  \end{columns}
-\end{frame}
-
-% Trilha D, 1 min. TODO (#13): trocar o exemplo pela saída real de #10.
+% Trilha D, 0,5 min. TODO (#13): trocar o exemplo pela saída real de #10.
 \begin{frame}{Aplicação: índice distribuído de um livro}
   \textbf{\textit{Frankenstein}, parágrafo por parágrafo, todo guardado na DHT}
   \begin{itemize}
@@ -304,7 +382,7 @@
   \textbf{Por que um índice invertido}
   \begin{itemize}
     \item A DHT só acha chaves exatas; a busca por palavra é construída por cima,
-          como o artigo sugere em ``Distributed Indexes'' (§3 de~\cite{stoica2001chord})
+          um uso previsto para o Chord~\cite{stoica2003chord}
   \end{itemize}
 \end{frame}
 
@@ -318,7 +396,7 @@
     & \textbf{Na tela} & \textbf{Frame} \\
     \midrule
     \passo{1} & \op{ring.py up 8}, \op{cli ring}, linhas \op{JOIN} & Hashing, Entrada \\
-    \passo{2} & \op{library index}, com \op{replicas=3} & Replicação \\
+    \passo{2} & \op{library index}, com \op{replicas=3} & Nossa replicação \\
     \passo{3} & \op{cli -{}-node :7402 lookup kw:clerval}: $1 \rightarrow 85$ & Busca \\
     \passo{4} & \op{library search clerval death} & Aplicação \\
     \passo{5} & \op{ring.py kill 7404}: derruba o nó 128 & Falha \passofalha{2} \\
@@ -338,8 +416,8 @@
     \item Sem nós virtuais: com poucos nós, a carga fica desigual
     \item Com $m = 8$, colisão de ids é provável em anéis grandes
     \item Sem segurança: um nó pode mentir sobre o anel
-    \item A manutenção do anel segue o artigo; Zave~\cite{zave2017reasoning}
-          prova uma versão corrigida, que não implementamos
+    \item A manutenção do anel segue o Chord~\cite{stoica2003chord};
+          Zave~\cite{zave2017reasoning} prova uma versão corrigida, que não implementamos
   \end{itemize}
 \end{frame}
 

@@ -1,0 +1,14 @@
+% DHT: cada chave exata tem um lugar calculado, então kw:clerval (105) leva direto
+% ao nó 128. Quase a mesma palavra, kw:clerva, cai em 209, do outro lado do anel:
+% o hash não preserva semelhança, e o nó 233 não sabe nada sobre clerval.
+\begin{tikzpicture}
+  \tikzset{n128/.style={dono}, r128/.style={rotulodestaque},
+           n233/.style={fill=falhacor, minimum size=3mm},
+           r233/.style={rotulomorto}}
+  \desenhaanel
+  \chave{105}{kw:clerval}  \arcochave{105}{128}
+  \node[chave, fill=falhacor] (k209) at ({\angulo{209}}:\raio) {};
+  \node[rotulochave, text=falhacor] at ({\angulo{209}}:{\raio+0.62}) {kw:clerva};
+  \draw[setachave, draw=falhacor] ({\angulo{209}}:{\raio-0.2})
+    arc[start angle={\angulo{209}}, end angle={\angulo{233}+4}, radius={\raio-0.2}];
+\end{tikzpicture}
