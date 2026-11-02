@@ -4,14 +4,14 @@
 \begin{tikzpicture}[x=1.25cm, y=1cm]
   \tikzset{aresta/.style={draw=black!25, line width=0.5pt, dashed},
            salto1/.style={seta, draw=black, shorten >=2pt, shorten <=2pt},
-           salto2/.style={seta, draw=chavecor, shorten >=2pt, shorten <=2pt}}
+           salto2/.style={seta, draw=black!45, shorten >=2pt, shorten <=2pt}}
   \foreach \n/\x/\y/\lado in {A/0/0/above, B/1/1.1/above, C/1/0/below right,
                               D/1/-1.1/below, E/2/1.5/above, F/2/0.45/above,
                               G/2/-1.1/below, H/3/0.45/above, I/3/-1.1/below} {
     \node[no] (\n) at (\x,\y) {};
     \node[rotulono, \lado=1pt] at (\n) {\n};
   }
-  \node[no, dono] at (A) {};
+  \node[no, minimum size=3mm] at (A) {};
   \node[no, fill=falhacor, minimum size=3mm] at (H) {};
   \draw[aresta] (F) -- (H);
   \draw[aresta] (G) -- (I);

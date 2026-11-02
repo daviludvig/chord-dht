@@ -97,7 +97,7 @@
       \begin{itemize}
         \item Cada nó repassa a pergunta aos vizinhos, até o limite de saltos (TTL), como no
               Gnutella~\cite{gnutella04}
-        \item Aqui, com TTL = 2 (preto: 1º salto; azul: 2º): 9 mensagens, 6 dos 8 nós
+        \item Aqui, com TTL = 2 (preto: 1º salto; cinza: 2º): 9 mensagens, 6 dos 8 nós
               alcançados, e \textcolor{falhacor}{H, que tem a chave, não recebe}
         \item Um TTL maior alcança mais nós, mas custa até $O(N)$ mensagens por
               busca~\cite{stoica2003chord}
@@ -142,6 +142,40 @@
         \item Uma única operação: \op{lookup(k)} devolve o nó responsável por $k$
         \item $O(\log N)$ passos por busca, e cada nó conhece só $O(\log N)$ outros
       \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% Trilha A, 0,25 min.
+\begin{frame}{Como ler as figuras}
+  \begin{columns}[T]
+    \begin{column}{0.44\textwidth}
+      \centering
+      \resizebox{\linewidth}{!}{\input{figures/chord.tex}}
+    \end{column}
+    \begin{column}{0.56\textwidth}
+      \footnotesize
+      \textbf{O anel}
+      \begin{itemize}
+        \item Cada ponto é um computador (nó): são 8, para caber na tela
+        \item O número é o id do nó, sua posição no anel
+        \item A seta aponta para o sucessor, o nó seguinte
+        \item É o mesmo anel nos slides e no vídeo
+      \end{itemize}
+      \vspace{0.3em}
+      \textbf{As cores}
+
+      \vspace{0.3em}
+      \begin{tabular}{@{}cl@{}}
+        \tikz[baseline=-0.6ex]\node[no]{}; & Nó comum \\
+        \tikz[baseline=-0.6ex]\node[no, dono]{}; & A chave e os nós em destaque \\
+        \tikz[baseline=-0.6ex]\node[no, replica]{}; & Nó com uma réplica \\
+        \tikz[baseline=-0.6ex]\node[no, fill=falhacor]{}; & Deu errado: falha ou problema \\
+        \tikz[baseline=-0.6ex]\node[no, novo]{}; & Deu certo: recuperação, dado entregue \\
+      \end{tabular}
+
+      \vspace{0.3em}
+      O vermelho e o verde têm o sentido de sempre, e o azul fica para o que não é erro nem acerto.
     \end{column}
   \end{columns}
 \end{frame}
