@@ -1,15 +1,28 @@
-% Busca iterativa de kw:dead (id 240) a partir do nó 1, a mesma do slide sem atalhos:
-% entre os atalhos 41, 85 e 178, o mais próximo antes de 240 é o 178. O 178 indica o
-% 233, que sabe a resposta, porque 240 está em (233, 250]. Com isso, o nó 1 fala
-% direto com o 250 para buscar o dado.
+% Busca iterativa de kw:dead (id 240) a partir do nó 1, a mesma do slide sem atalhos.
+% Entre os atalhos 41, 85 e 178, o mais próximo antes de 240 é o 178. O 178 indica o
+% 233, que sabe a resposta, porque 240 está em (233, 250]. Com isso, o nó 1 fala direto
+% com o 250. Os nós 41, 85 e 128 ficam no trecho cortado (...), e as posições não estão
+% em escala, para espaçar a figura.
 \begin{tikzpicture}
-  \tikzset{n1/.style={minimum size=3mm}, r1/.style={rotulodestaque},
-           n250/.style={dono}, r250/.style={rotulodestaque}}
-  \desenhaanel
-  \chave{240}{240}
-  \draw[pedido] (n1) to[bend right=16] node[pos=0.72, passo] {1} (n178);
-  \draw[resposta] (n178) to[bend right=16] node[pos=0.28, passo] {2} (n1);
-  \draw[pedido] (n1) to[out=-95, in=-55, looseness=1.5] node[pos=0.45, passo] {3} (n233);
-  \draw[resposta] (n233) to[out=-5, in=-150, looseness=0.6] node[pos=0.38, passo] {4} (n1);
-  \draw[recuperacao] (n1) to[out=78, in=102, looseness=11] node[pos=0.5, passonovo] {5} (n250);
+  \def\r{2.4}
+  \draw[anel] (210:\r) arc[start angle=210, end angle=5, radius=\r];
+  \draw[anel, dotted, line width=1.1pt] (5:\r) arc[start angle=5, end angle=-150, radius=\r];
+  \node[font=\huge\bfseries, text=black!70, fill=white, inner sep=3pt] at (-72:\r) {...};
+  \foreach \n/\a in {n1/5, n178/210, n191/165, n233/115, n250/55} {
+    \node[no] (\n) at (\a:\r) {};
+  }
+  \node[no, minimum size=3.2mm] at (n1) {};
+  \node[no, dono] at (n250) {};
+  \node[rotulono, font=\small\bfseries, right=2pt] at (n1) {1};
+  \node[rotulono, font=\small, below left=1pt] at (n178) {178};
+  \node[rotulono, font=\small, left=2pt] at (n191) {191};
+  \node[rotulono, font=\small, above left=1pt] at (n233) {233};
+  \node[rotulono, font=\small\bfseries, above right=1pt] at (n250) {250};
+  \node[chave] (k) at (85:\r) {};
+  \node[font=\small, text=chavecor, above=2pt] at (k) {240};
+  \draw[pedido] (n1) to[bend right=10] node[pos=0.5, passo] {1} (n178);
+  \draw[resposta] (n178) to[bend right=10] node[pos=0.5, passo] {2} (n1);
+  \draw[pedido] (n1) to[bend right=12] node[pos=0.5, passo] {3} (n233);
+  \draw[resposta] (n233) to[bend right=12] node[pos=0.5, passo] {4} (n1);
+  \draw[recuperacao] (n1) -- node[pos=0.5, passonovo] {5} (n250);
 \end{tikzpicture}
