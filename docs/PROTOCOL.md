@@ -826,7 +826,7 @@ at the `Letter N` and `Chapter N` headings, and each section at blank lines.
 Paragraphs of 80 characters or fewer are skipped.
 
 Terms are the words of the paragraph, normalized: Unicode NFKD, accents dropped, lowercased, split on anything that is not `a-z` or `0-9`, words
-shorter than 3 letters and the stop words in `app/library.py` removed.
+shorter than 3 letters and the stop words in `app/book.py` removed.
 
 ### 13.3 Search
 
