@@ -59,7 +59,8 @@
   \textbf{Três respostas}
   \begin{itemize}
     \item Índice central (Napster): um ponto único de falha
-    \item Inundação (Gnutella~\cite{gnutella04}): $O(N)$ mensagens por busca, e pode não achar
+    \item Inundação (Gnutella~\cite{gnutella04}): até $O(N)$ mensagens por busca; o TTL limita
+          o alcance, e a busca pode não achar
     \item Tabela hash distribuída (DHT) como o Chord: $O(\log N)$ saltos e, em regime
           estável, acha toda chave que existe
   \end{itemize}
@@ -88,7 +89,7 @@
           \end{itemize}
         \item A chave $k$ fica em $\mathit{successor}(k)$: o primeiro nó
               em $k$ ou depois, no sentido horário
-        \item Artigo: $m = 160$, colisões desprezíveis (§4.2). Aqui: $m = 8$, ids de 0 a 255, fáceis de ler
+        \item Artigo: $m = 160$, colisões desprezíveis (§4.2 de~\cite{stoica2001chord}). Aqui: $m = 8$, ids de 0 a 255, fáceis de ler
         \item Quando um nó entra ou sai, só as chaves de um intervalo mudam de dono
       \end{itemize}
     \end{column}
@@ -138,22 +139,21 @@
   \textbf{Entrar no anel}
   \begin{itemize}
     \item Pede a qualquer nó conhecido: $\mathit{successor} = \op{find\_successor}(n)$
-    \item Começa sem predecessor; o resto vem da estabilização
+    \item Guarda a lista recebida~\cite{zave2017reasoning}; começa sem predecessor
   \end{itemize}
   \textbf{Tarefas periódicas de cada nó}
   \begin{itemize}
-    \item \op{stabilize} (1 s): pergunta ao sucessor quem é o predecessor dele;
-          se estiver entre os dois, adota-o; depois avisa com \op{notify}
-    \item \op{notify}: ``acho que sou o teu predecessor''
-    \item \op{fix\_fingers} (0,5 s): um finger por vez, em rodízio (no artigo, sorteado)
-    \item \op{check\_predecessor} (1 s): \op{ping} no predecessor. Não está no artigo:
-          sem ela, um predecessor morto nunca sai
+    \item \op{stabilize} (1 s): pergunta ao sucessor quem é o predecessor dele; se estiver
+          entre os dois, adota-o; depois avisa com \op{notify}: ``acho que sou o teu predecessor''
+    \item \op{fix\_fingers} (0,5 s): um finger por vez, em rodízio~\cite{stoica2003chord}
+    \item \op{check\_predecessor} (1 s): \op{ping} no predecessor; se falhou, limpa o ponteiro.
+          Só existe na versão de 2003~\cite{stoica2003chord}: sem ela, um predecessor morto nunca sai
   \end{itemize}
   \textbf{Resultado}
   \begin{itemize}
     \item Algum tempo depois da última entrada, todos os sucessores estão
           corretos (Teorema~5 de~\cite{stoica2001chord})
-    \item Só os sucessores garantem a correção; os fingers apenas aceleram (§4.3, §5.1)
+    \item Só os sucessores garantem a correção; os fingers apenas aceleram (§4.3 e §5.1 de~\cite{stoica2001chord})
   \end{itemize}
 \end{frame}
 
@@ -167,7 +167,7 @@
     \begin{column}{0.5\textwidth}
       \footnotesize
       \begin{itemize}
-        \item \textbf{Do artigo (§5.2):} réplicas nos nós que sucedem a chave, como
+        \item \textbf{Do artigo~\cite{stoica2001chord} (§5.2):} réplicas nos nós que sucedem a chave, como
               faz o CFS~\cite{dabek2001cfs}. O Chord só localiza; replicar é da aplicação (§3)
         \item \textbf{Escolhas nossas:} $R = 3$, o dono e os dois seguintes
         \item O dono ordena as escritas: versão = (contador, id do dono)
@@ -226,33 +226,34 @@
   \textbf{Fora do modelo}
   \begin{itemize}
     \item Nós bizantinos, identidades falsas (Sybil), autenticação
-    \item Saída graciosa e recuperação de estado, que o enunciado dispensa
+    \item Saída graciosa: uma saída é tratada como falha, como admite~\cite{stoica2003chord}
   \end{itemize}
 \end{frame}
 
 % Trilha B, 1 min.
 \begin{frame}{Garantias}
   \footnotesize
-  \textbf{Do artigo}
+  \textbf{Do artigo}~\cite{stoica2001chord,stoica2003chord}
   \begin{itemize}
     \item Depois da última entrada, os sucessores ficam corretos (Teorema~5)
     \item $O(\log N)$ nós contatados com fingers corretos, com alta probabilidade (Teorema~2);
           só com sucessores corretos, a busca acerta em $O(N)$
-    \item Lista com $r = O(\log N)$ e cada nó falhando com prob.~1/2: a busca acha o
-          sucessor vivo (Teoremas~7 e~8)
+    \item Lista com $r = \Omega(\log N)$ (em 2001, $O$; corrigido em 2003) e cada nó falhando
+          com prob.~1/2: a busca acha o sucessor vivo (Teoremas~7 e~8)
   \end{itemize}
   \textbf{Da nossa conta e da nossa replicação} (com $r = R = 3$)
   \begin{itemize}
-    \item Anel conectado com até 2 falhas seguidas entre duas estabilizações
-    \item Escrita com \op{replicas = 3} sobrevive a 2 falhas no seu conjunto de réplicas
+    \item Anel conectado com até 2 falhas seguidas entre duas estabilizações, com pelo
+          menos $r + 1 = 4$ nós vivos~\cite{zave2017reasoning}
+    \item Escrita com \op{replicas = 3} sobrevive a 2 falhas nas suas réplicas
     \item Réplicas convergem; com o anel estável, a leitura vê a última escrita confirmada
   \end{itemize}
   \textbf{Não garantimos}
   \begin{itemize}
     \item Linearizabilidade durante reparos: consistência eventual, como no Dynamo~\cite{decandia2007dynamo}
-    \item Partição de rede: cada lado pode virar um anel separado, sem cura (§7)
-    \item Correção em todo padrão de falhas: nenhuma versão publicada do Chord
-          é correta~\cite{zave2012lightweight}
+    \item Partição de rede: cada lado pode virar um anel (§7 de~\cite{stoica2001chord})
+    \item Correção em todo padrão de falhas: nenhuma versão publicada até 2012 é
+          correta; entradas e falhas podem desordenar o anel ou dividi-lo~\cite{zave2012lightweight}
   \end{itemize}
 \end{frame}
 
@@ -303,7 +304,7 @@
   \textbf{Por que um índice invertido}
   \begin{itemize}
     \item A DHT só acha chaves exatas; a busca por palavra é construída por cima,
-          como o artigo sugere em ``Distributed Indexes'' (§3)
+          como o artigo sugere em ``Distributed Indexes'' (§3 de~\cite{stoica2001chord})
   \end{itemize}
 \end{frame}
 
@@ -338,7 +339,7 @@
     \item Com $m = 8$, colisão de ids é provável em anéis grandes
     \item Sem segurança: um nó pode mentir sobre o anel
     \item A manutenção do anel segue o artigo; Zave~\cite{zave2017reasoning}
-          propõe uma versão corrigida
+          prova uma versão corrigida, que não implementamos
   \end{itemize}
 \end{frame}
 
