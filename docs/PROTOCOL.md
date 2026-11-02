@@ -9,6 +9,8 @@ The design follows the Chord paper [Stoica et al., SIGCOMM 2001] — consistent
 hashing (§4.2), finger tables (§4.3), stabilization (§5.1) and successor lists
 (§5.2) — with the replication scheme the paper suggests in §5.2: store each key
 at the `R` nodes that succeed it. Where we deviate, the section says so and why.
+"The journal version" is Stoica et al., IEEE/ACM Transactions on Networking,
+2003, which corrects the paper in places.
 
 "MUST" and "MUST NOT" mark rules another member's code relies on. Everything
 else is a recommendation.
@@ -417,16 +419,21 @@ A node started with `--join HOST:PORT`:
    with status 2.
 2. `FIND_SUCCESSOR(self.id)` at the bootstrap. If `successors[0].id == self.id`,
    another node already has this id: exit with status 2 and say so (use `--id`).
-3. `successors = [successors[0]]`, `predecessor = null`. Log `JOIN`.
+3. `successors` = the whole list that `FIND_SUCCESSOR` returned, `predecessor =
+   null`. Log `JOIN`.
 
-Nothing else. The next stabilize rounds fill the successor list, notify the new
-successor, and let the predecessor adopt the new node; the successor hands over
-the keys in §8.8. This is the paper's join (§5.1, Figure 7).
+Nothing else. The next stabilize rounds correct the successor list, notify the
+new successor, and let the predecessor adopt the new node; the successor hands
+over the keys in §8.8. This is the paper's join (§5.1, Figure 7), except that the
+paper keeps only the first successor. A short list can lose its last live entry
+to a single crash, so Zave [2017] keeps successor lists full from the start, and
+the lookup already returns the list.
 
 The assignment allows a fixed membership. We implement join anyway, because it
 is how the ring is built at startup — every node except the first joins — and
 because it costs no more than stabilize, which crash recovery needs regardless.
-We do not implement a graceful leave: stopping a node is a crash.
+We do not implement a graceful leave: stopping a node is a crash, which the
+journal version allows (its §IV-E-4).
 
 ### 7.3 Stabilize, every `STABILIZE_INTERVAL`
 
@@ -470,11 +477,14 @@ That is correct: `(n, n]` is the whole ring.
 ### 7.5 Check predecessor, every `CHECK_PRED_INTERVAL`
 
 If `predecessor` is neither `null` nor `self`, `PING` it. If the call fails,
-`predecessor = null` and log `PRED`. The next `NOTIFY` fills it again.
+`predecessor = null` and log `PRED`. The next `NOTIFY` fills it again. This task
+comes from the journal version (its Figure 6); the paper does not have it. Without
+it, a dead predecessor stays forever, because `NOTIFY` only accepts a closer one.
 
 ### 7.6 Fix fingers, every `FIX_FINGER_INTERVAL`
 
-Round robin over `i = 0 .. M−1`, one entry per tick:
+Round robin over `i = 0 .. M−1`, one entry per tick, as in the journal version
+(its Figure 6); the paper picks a random entry:
 
 ```
 start = (self.id + 2**i) % RING_SIZE
@@ -676,6 +686,17 @@ With the constants of §1: the ring and the data both tolerate two crashes in a
 row, and lose data only if three consecutive nodes crash within the few seconds
 it takes the push to make new copies.
 
+G1 and G3 also need at least `r + 1 = 4` live nodes. With fewer, a successor list
+cannot hold `r` distinct entries, and Zave [2017] shows that the repair then has
+no redundancy to rely on. The critical assumption, in her words, is that a member
+always has a live successor in its list.
+
+The paper's Theorems 7 and 8 are a different, probabilistic result: with each node
+failing with probability 1/2, lookups still work if `r` is long enough. The paper
+writes `r = O(log N)`; the journal version corrects it to `r = Ω(log N)`, a lower
+bound (its Theorem IV.5). Our `r = 3` equals `log2 8`, but "with high probability"
+says little about eight nodes, so G3 rests on the count above and not on them.
+
 ### 10.3 What we do not guarantee
 
 - **Linearizability.** While the ring repairs itself, a read can return an old
@@ -686,10 +707,12 @@ it takes the push to make new copies.
 - **Partitions.** If the network splits, each side can repair itself into its
   own ring, and nothing merges them back.
 - **Correctness under every failure pattern.** Zave [2012] modelled Chord in
-  Alloy and showed that no published version of its ring maintenance is
-  correct: some sequences of joins and failures leave the ring permanently
-  broken. Our maintenance follows the paper, so it inherits that limit. Zave
-  [2017] gives a corrected protocol.
+  Alloy and showed that, under the same assumptions as the Chord papers, no
+  version published until then is correct: some sequences of joins and failures
+  leave the ring permanently disordered or split in two. Our maintenance follows
+  the paper, so it inherits that limit. Zave [2017] proves a corrected protocol,
+  as efficient as the original. We do not implement it, because it changes the
+  whole of ring maintenance.
 
 ---
 

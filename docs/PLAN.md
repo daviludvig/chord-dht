@@ -206,11 +206,18 @@ SIGCOMM 2001] is the same PDF the professor posted in Unit 1's support material
 any claim can be checked against the copy the professor has.
 
 **Gnutella is the contrast.** Unit 1 also posts the Gnutella 0.4 protocol. Its
-search floods the overlay; Chord's routes in `O(log N)` hops and finds every key
-that exists. Use it for the introduction slide, and be ready for the converse
+search floods the overlay; Chord's routes in `O(log N)` hops and, in a stable
+ring, finds every key that exists. Use it for the introduction slide, and be ready for the converse
 question: flooding supports keyword and partial-match search natively, a DHT
 only exact keys — which is precisely why our application builds an inverted
 index on top of the DHT (PROTOCOL §13).
+
+**The paper has later corrections.** The journal version [Stoica et al., IEEE/ACM
+Transactions on Networking, 2003] changes the successor list to `r = Ω(log N)` and
+adds `check_predecessor` and the round robin in `fix_fingers`. Zave [ACM SIGCOMM
+CCR, 2012] shows that the versions published until then are not correct, and Zave
+[IEEE Transactions on Software Engineering, 2017] proves a corrected one. When a
+claim comes from them, cite them and not the 2001 paper.
 
 **The failure model uses the course's vocabulary.** Deck 20 (*Modelos de
 Sistema*) and the support readings of Unit 3 (Schneider, *What good are models
@@ -256,8 +263,10 @@ this list into a drill.
    entries, `r − 1` consecutive crashes are survivable (G3).
 6. **What about a network partition?** Not handled, and not handled by the
    paper either: each side can heal into a separate ring (§10.3).
-7. **Is Chord itself correct?** Zave showed that no published version of its
-   ring maintenance is (§10.3). Know what she found in one sentence.
+7. **Is Chord itself correct?** Not as published until 2012. Zave showed, under
+   the same assumptions as the Chord papers, that joins and failures can leave the
+   ring disordered or split in two. In 2017 she proved a corrected version, just
+   as efficient. We follow the original, so we inherit the limit (§10.3).
 8. **Why iterative lookups?** Timeouts do not nest, and the caller sees the
    path (§6).
 9. **How is this different from primary/backup or chain replication?** It is
@@ -278,6 +287,10 @@ this list into a drill.
 13. **The book has about 6,900 terms and the ring has 256 ids. Do they collide?**
     Yes, about 27 terms per id, and it is harmless: the id only picks the owner,
     and the store is keyed by the full string (§8.1).
+14. **Why `check_predecessor`, if the 2001 paper does not have it?** `NOTIFY` only
+    accepts a closer predecessor. After 128 crashes, 85 is not in `(128, 178)`, so
+    without clearing the dead pointer node 178 would never accept 85 and never own
+    the range. It comes from the journal version (§7.5).
 
 ## Working agreement
 
