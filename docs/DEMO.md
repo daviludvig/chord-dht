@@ -10,7 +10,7 @@ can connect what is on the screen to what the talk has just explained.
 | Step | On screen | Frame |
 | ---- | --------- | ----- |
 | 1 | The ring starts, `cli ring`, `JOIN` lines | Hashing, Entrada |
-| 2 | The book is indexed, with `replicas=3` | Replicação |
+| 2 | The book is indexed, with `replicas=3` | Nossa replicação |
 | 3 | A lookup from node 1 shows the path `1 → 85` and owner 128 | Busca |
 | 4 | `search clerval death` asks nodes 128 and 178 | Aplicação |
 | 5 | Node 128 is killed | Falha, marker 2 |

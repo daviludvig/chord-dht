@@ -148,17 +148,21 @@ did not implement, and use #14 to drill the questions below.
 ## The talk
 
 Twelve minutes at most, so the slides carry diagrams and the speaker carries
-the detail. The deck is `docs/slides/slides.tex` (#13).
+the detail. The deck is `docs/slides/slides.tex` (#13). The audience may not know
+the problem, so the talk opens with figures: the problem first, then each of the
+three answers with a figure of why it is not enough. Then comes the theory of
+Chord, with no mention of our choices, and only then our implementation.
 
 | Part                                   | Time  | Track |
 | -------------------------------------- | ----- | ----- |
-| Problem: finding a key among N peers; index server, flooding, DHT | 1 min | C |
+| Problem: finding a key among N peers; index server, flooding, DHT | 1.5 min | C |
 | Consistent hashing, fingers, a lookup on the reference ring | 2 min | A |
 | Join and stabilization                 | 1 min | A |
-| Replication on successors; the owner crashes | 2 min | B |
+| Failures and replication in Chord      | 0.5 min | B |
+| Our implementation: processes, messages, threads, constants | 0.5 min | C |
+| Our replication; the owner crashes     | 1.5 min | B |
 | Failure model and guarantees           | 1.5 min | B |
-| Implementation: processes, messages, threads | 0.5 min | C |
-| Application and recorded demo          | 3 min | D |
+| Application and recorded demo          | 2.5 min | D |
 | Limits and closing                     | 0.5 min | D |
 
 The demo is recorded, not run live, which the professor accepts: the video plays
@@ -200,10 +204,14 @@ The lecture material is in `docs/sources/` (gitignored — it is the professor's
 not ours). These points connect the course to our design and are worth using in
 the talk and the answers.
 
-**The paper is course material.** The Chord paper we follow [Stoica et al.,
-SIGCOMM 2001] is the same PDF the professor posted in Unit 1's support material
-("Chord (P2P)"). Cite it by section and theorem number (PROTOCOL.md does), so
-any claim can be checked against the copy the professor has.
+**We cite one version of Chord.** The slides and the protocol cite only the journal
+version [Stoica et al., "Chord: A Scalable Peer-to-Peer Lookup Protocol for Internet
+Applications", IEEE/ACM Transactions on Networking, 11(1):17–32, 2003, DOI
+10.1109/TNET.2002.808407], by section and theorem number. The PDF the professor
+posted in Unit 1's support material ("Chord (P2P)") is the earlier SIGCOMM 2001
+version, whose numbering differs: if the professor checks a claim against it, point
+to the journal version. Keep a copy in `docs/sources/chord_ton2003.pdf`; one is at
+https://www.cs.unc.edu/~jasleen/Courses/COMP631/papers/chord-ton.pdf.
 
 **Gnutella is the contrast.** Unit 1 also posts the Gnutella 0.4 protocol. Its
 search floods the overlay; Chord's routes in `O(log N)` hops and, in a stable
@@ -212,12 +220,9 @@ question: flooding supports keyword and partial-match search natively, a DHT
 only exact keys — which is precisely why our application builds an inverted
 index on top of the DHT (PROTOCOL §13).
 
-**The paper has later corrections.** The journal version [Stoica et al., IEEE/ACM
-Transactions on Networking, 2003] changes the successor list to `r = Ω(log N)` and
-adds `check_predecessor` and the round robin in `fix_fingers`. Zave [ACM SIGCOMM
-CCR, 2012] shows that the versions published until then are not correct, and Zave
-[IEEE Transactions on Software Engineering, 2017] proves a corrected one. When a
-claim comes from them, cite them and not the 2001 paper.
+**Zave corrects Chord.** Zave [ACM SIGCOMM CCR, 2012] shows that the versions
+published until then are not correct, and Zave [IEEE Transactions on Software
+Engineering, 2017] proves a corrected one.
 
 **The failure model uses the course's vocabulary.** Deck 20 (*Modelos de
 Sistema*) and the support readings of Unit 3 (Schneider, *What good are models
@@ -261,8 +266,8 @@ this list into a drill.
 5. **Why a successor list and not just one successor?** One crash would cut the
    ring: the predecessor of a dead node would have no way forward. With `r`
    entries, `r − 1` consecutive crashes are survivable (G3).
-6. **What about a network partition?** Not handled, and not handled by the
-   paper either: each side can heal into a separate ring (§10.3).
+6. **What about a network partition?** Not handled: each side can heal into a
+   separate ring (§10.3). The paper leaves it as future work (its §VI).
 7. **Is Chord itself correct?** Not as published until 2012. Zave showed, under
    the same assumptions as the Chord papers, that joins and failures can leave the
    ring disordered or split in two. In 2017 she proved a corrected version, just
@@ -278,7 +283,7 @@ this list into a drill.
     version: the value becomes a grow-only set, a CRDT, and concurrent adds
     commute. Theme 10 covers it.
 11. **How is load balanced?** Consistent hashing gives each node about `K/N`
-    keys, with variance; the paper's virtual nodes (§6.2) reduce it. We did not
+    keys, with variance; the paper's virtual nodes (its §V-B) reduce it. We did not
     implement them. In the demo, the book's terms range from about 180 on node 1
     to about 1,360 on node 178, because node 1's arc is 7 ids wide and node
     178's is 50.
@@ -287,10 +292,9 @@ this list into a drill.
 13. **The book has about 6,900 terms and the ring has 256 ids. Do they collide?**
     Yes, about 27 terms per id, and it is harmless: the id only picks the owner,
     and the store is keyed by the full string (§8.1).
-14. **Why `check_predecessor`, if the 2001 paper does not have it?** `NOTIFY` only
-    accepts a closer predecessor. After 128 crashes, 85 is not in `(128, 178)`, so
-    without clearing the dead pointer node 178 would never accept 85 and never own
-    the range. It comes from the journal version (§7.5).
+14. **Why is `check_predecessor` needed?** `NOTIFY` only accepts a closer
+    predecessor. After 128 crashes, 85 is not in `(128, 178)`, so without clearing
+    the dead pointer node 178 would never accept 85 and never own the range (§7.5).
 
 ## Working agreement
 

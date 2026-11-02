@@ -5,12 +5,13 @@ document is the contract: every implementation issue refers back to a section
 here. If the code and this file disagree, the code is wrong until this file is
 amended by a PR. Code comments do not cite this file; issues and PRs do.
 
-The design follows the Chord paper [Stoica et al., SIGCOMM 2001] — consistent
-hashing (§4.2), finger tables (§4.3), stabilization (§5.1) and successor lists
-(§5.2) — with the replication scheme the paper suggests in §5.2: store each key
-at the `R` nodes that succeed it. Where we deviate, the section says so and why.
-"The journal version" is Stoica et al., IEEE/ACM Transactions on Networking,
-2003, which corrects the paper in places.
+The design follows the Chord paper [Stoica et al., "Chord: A Scalable Peer-to-Peer
+Lookup Protocol for Internet Applications", IEEE/ACM Transactions on Networking,
+11(1):17–32, 2003] — consistent hashing (§IV-B), finger tables (§IV-D),
+stabilization (§IV-E-1) and successor lists (§IV-E-3) — with the replication
+scheme the paper suggests in §IV-E-3: store each key at the `R` nodes that succeed
+it. Where we deviate, the section says so and why. Sections of the paper have
+Roman numerals; sections of this document have Arabic ones.
 
 "MUST" and "MUST NOT" mark rules another member's code relies on. Everything
 else is a recommendation.
@@ -26,7 +27,7 @@ share a ring.
 | Name                  | Value        | Rationale                                                         |
 | --------------------- | ------------ | ----------------------------------------------------------------- |
 | `PROTOCOL_VERSION`    | `1`          | Returned by `PING`; a joining node refuses a ring with another value. |
-| `M`                   | `8`          | Bits per identifier, so ids are `0 .. 255`. The paper uses 160 (all of SHA-1); 8 keeps ids readable on a slide and in a log line. Nothing else depends on the value. |
+| `M`                   | `8`          | Bits per identifier, so ids are `0 .. 255`. SHA-1 gives 160; 8 keeps ids readable on a slide and in a log line. Nothing else depends on the value. |
 | `RING_SIZE`           | `2 ** M`     | 256.                                                              |
 | `DEFAULT_HOST`        | `127.0.0.1`  |                                                                   |
 | `DEFAULT_PORT`        | `7400`       | First node of the reference ring (§2.4).                          |
@@ -334,8 +335,8 @@ the visualizer and the tests.
 
 ## 6. Lookup
 
-Both the paper's simulator and its prototype resolve lookups **iteratively**
-(§6.1 and §6.6 of the paper): the node that needs the answer asks one node at a
+The paper allows an iterative or a recursive style, and its simulator resolves
+lookups **iteratively** (§V-A): the node that needs the answer asks one node at a
 time and moves closer to the key on every step. We do the same. A recursive lookup would chain calls whose
 timeouts nest: if the third hop is slow, the first hop's call to the second
 times out before the second can try an alternative, and the first then suspects
@@ -381,10 +382,10 @@ fail with UNAVAILABLE
 
 Every candidate is strictly closer to `id` than the node that offered it, so
 without failures the loop ends at `successor(id)` in at most `N` steps, and in
-`O(log N)` when fingers are correct [paper, Theorem 2]. When a candidate is
-dead, the next option is the second-best node of the same step: the paper's
-"alternate nodes, easily found in the finger table entries preceding that of
-the failed node" (§5.2).
+`O(log N)` when fingers are correct [paper, Theorem IV.2]. When a candidate is
+dead, the next option is the second-best node of the same step: the paper's "next
+best predecessor among the nodes in the finger table and the successor list"
+(§IV-E-3).
 
 ### 6.3 What a lookup does not check
 
@@ -424,8 +425,8 @@ A node started with `--join HOST:PORT`:
 
 Nothing else. The next stabilize rounds correct the successor list, notify the
 new successor, and let the predecessor adopt the new node; the successor hands
-over the keys in §8.8. This is the paper's join (§5.1, Figure 7), except that the
-paper keeps only the first successor. A short list can lose its last live entry
+over the keys in §8.8. This is the paper's join (§IV-E-1, Figure 6), except that
+the paper keeps only the first successor. A short list can lose its last live entry
 to a single crash, so Zave [2017] keeps successor lists full from the start, and
 the lookup already returns the list.
 
@@ -433,7 +434,7 @@ The assignment allows a fixed membership. We implement join anyway, because it
 is how the ring is built at startup — every node except the first joins — and
 because it costs no more than stabilize, which crash recovery needs regardless.
 We do not implement a graceful leave: stopping a node is a crash, which the
-journal version allows (its §IV-E-4).
+paper allows (§IV-E-4).
 
 ### 7.3 Stabilize, every `STABILIZE_INTERVAL`
 
@@ -458,8 +459,8 @@ if new != successors:
 NOTIFY(self) at s
 ```
 
-This is Figure 7 of the paper, extended to copy the successor's list as §5.2
-describes. In a ring smaller than `r`, the copied list reaches `self` and stops
+This is Figure 6 of the paper, extended to copy the successor's list as its
+§IV-E-3 describes. In a ring smaller than `r`, the copied list reaches `self` and stops
 there, so the list is shorter than `r`.
 
 ### 7.4 `NOTIFY(p)` at node `n`
@@ -477,14 +478,13 @@ That is correct: `(n, n]` is the whole ring.
 ### 7.5 Check predecessor, every `CHECK_PRED_INTERVAL`
 
 If `predecessor` is neither `null` nor `self`, `PING` it. If the call fails,
-`predecessor = null` and log `PRED`. The next `NOTIFY` fills it again. This task
-comes from the journal version (its Figure 6); the paper does not have it. Without
-it, a dead predecessor stays forever, because `NOTIFY` only accepts a closer one.
+`predecessor = null` and log `PRED`. The next `NOTIFY` fills it again. This is the
+paper's `check_predecessor` (Figure 6). Without it, a dead predecessor stays
+forever, because `NOTIFY` only accepts a closer one.
 
 ### 7.6 Fix fingers, every `FIX_FINGER_INTERVAL`
 
-Round robin over `i = 0 .. M−1`, one entry per tick, as in the journal version
-(its Figure 6); the paper picks a random entry:
+Round robin over `i = 0 .. M−1`, one entry per tick, as in the paper (Figure 6):
 
 ```
 start = (self.id + 2**i) % RING_SIZE
@@ -676,9 +676,9 @@ This section is the source for the "garantias e modelo de falha" slide.
 
 | # | Guarantee | Basis |
 | - | --------- | ----- |
-| G1 | Some time after the last join, every successor pointer is correct and every lookup returns `successor(id)`. After crashes the same holds once stabilize has run, provided G3's condition held. | Paper, Theorem 5 (joins) and §5.2 (failures); §7.3 |
-| G2 | With correct fingers, a lookup contacts `O(log N)` nodes. With only correct successors it is still correct, in `O(N)` steps. | Paper, Theorem 2; §6.2 |
-| G3 | The ring stays connected while fewer than `r` consecutive nodes crash between two stabilize rounds of their predecessor. | Paper, §5.2; §7.3 |
+| G1 | Some time after the last join, every successor pointer is correct and every lookup returns `successor(id)`. After crashes the same holds once stabilize has run, provided G3's condition held. | Paper, Theorem IV.3 (joins) and §IV-E-3 (failures); §7.3 |
+| G2 | With correct fingers, a lookup contacts `O(log N)` nodes. With only correct successors it is still correct, in `O(N)` steps. | Paper, Theorem IV.2; §6.2 |
+| G3 | The ring stays connected while fewer than `r` consecutive nodes crash between two stabilize rounds of their predecessor. | Paper, §IV-E-3; §7.3 |
 | G4 | A write acknowledged with `replicas == R` survives the crash of up to `R − 1` nodes of its replica set before the push of §8.7 restores the copies. | §8.4, §8.7 |
 | G5 | Every replica of a key converges to the highest version written. In a stable ring, a `get` after an acknowledged `put` returns that write or a later one. | §8.2, §8.4, §9 |
 
@@ -691,11 +691,10 @@ cannot hold `r` distinct entries, and Zave [2017] shows that the repair then has
 no redundancy to rely on. The critical assumption, in her words, is that a member
 always has a live successor in its list.
 
-The paper's Theorems 7 and 8 are a different, probabilistic result: with each node
-failing with probability 1/2, lookups still work if `r` is long enough. The paper
-writes `r = O(log N)`; the journal version corrects it to `r = Ω(log N)`, a lower
-bound (its Theorem IV.5). Our `r = 3` equals `log2 8`, but "with high probability"
-says little about eight nodes, so G3 rests on the count above and not on them.
+The paper's Theorems IV.5 and IV.6 are a different, probabilistic result: with each
+node failing with probability 1/2, lookups still work if `r = Ω(log N)`. Our `r = 3`
+equals `log2 8`, but "with high probability" says little about eight nodes, so G3
+rests on the count above and not on them.
 
 ### 10.3 What we do not guarantee
 
