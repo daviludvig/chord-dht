@@ -12,9 +12,9 @@
   \draw[black!30, dashed] (b.south) -- (6.2, -5.5);
   \draw[black!30, dashed] (c.south) -- (12.4, -5.5);
   % O 41 não sabe.
-  \draw[pedido, shorten >=0pt, shorten <=0pt] (0, -0.95) -- node[fala] {Quem é o dono do 105?} node[json] {\{"op":"LOOKUP\_STEP","id":105\}} (6.2, -0.95);
-  \draw[resposta, shorten >=0pt, shorten <=0pt] (6.2, -2.05) -- node[fala] {Não sei: pergunte ao 85} node[json] {\{"done":false,"candidates":[85]\}} (0, -2.05);
+  \draw[pedido, shorten >=0pt, shorten <=0pt] (0, -0.95) -- node[fala] {\passo{1} Quem é o dono do 105?} node[json] {\{"op":"LOOKUP\_STEP","id":105\}} (6.2, -0.95);
+  \draw[resposta, shorten >=0pt, shorten <=0pt] (6.2, -2.05) -- node[fala] {\passo{2} Não sei: pergunte ao 85} node[json] {\{"done":false,"candidates":[85]\}} (0, -2.05);
   % O 85 sabe.
-  \draw[pedido, shorten >=0pt, shorten <=0pt] (0, -3.3) -- node[pos=0.25, fala] {Quem é o dono do 105?} node[pos=0.25, json] {\{"op":"LOOKUP\_STEP","id":105\}} (12.4, -3.3);
-  \draw[resposta, shorten >=0pt, shorten <=0pt, draw=recuperacor] (12.4, -4.5) -- node[pos=0.25, fala, text=recuperacor] {É o 128} node[pos=0.25, json] {\{"done":true,"successors":[128,...]\}} (0, -4.5);
+  \draw[pedido, shorten >=0pt, shorten <=0pt] (0, -3.3) -- node[pos=0.25, fala] {\passo{3} Quem é o dono do 105?} node[pos=0.25, json] {\{"op":"LOOKUP\_STEP","id":105\}} (12.4, -3.3);
+  \draw[resposta, shorten >=0pt, shorten <=0pt] (12.4, -4.5) -- node[pos=0.25, fala] {\passo{4} É o 128} node[pos=0.25, json] {\{"done":true,"successors":[128,...]\}} (0, -4.5);
 \end{tikzpicture}

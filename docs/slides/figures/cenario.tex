@@ -1,0 +1,15 @@
+% O cenário das duas figuras seguintes: o nó 233 quer os parágrafos de kw:curiosity
+% (id 105). Primeiro acha o dono, passando pelo 41 e pelo 85 (passos 1 a 4); depois
+% pega o dado com o dono, o 128 (passos 5 e 6).
+\begin{tikzpicture}
+  \tikzset{n233/.style={minimum size=3.5mm}, r233/.style={rotulodestaque},
+           n128/.style={dono}, r128/.style={rotulodestaque}}
+  \desenhaanel
+  \chave{105}{kw:curiosity}
+  \draw[pedido] (n233) to[bend left=30] node[pos=0.6, passo] {1} (n41);
+  \draw[resposta] (n41) to[bend left=4] node[pos=0.55, passo] {2} (n233);
+  \draw[pedido] (n233) to[bend left=14] node[pos=0.62, passo] {3} (n85);
+  \draw[resposta] (n85) to[bend left=14] node[pos=0.62, passo] {4} (n233);
+  \draw[recuperacao] (n233) to[bend left=8] node[pos=0.62, passonovo] {5} (n128);
+  \draw[recuperacao, dashed] (n128) to[bend left=20] node[pos=0.5, passonovo] {6} (n233);
+\end{tikzpicture}
