@@ -32,12 +32,12 @@ def _encode(message: dict) -> bytes:
     return json.dumps(message, separators=(",", ":")).encode("utf-8") + b"\n"
 
 def call(host: str, port: int, request: dict, timeout: float) -> dict:
-    try: 
+    try:
         with socket.create_connection((host, port), timeout=timeout) as sock:
             sock.sendall(_encode(request))
             with sock.makefile("rb") as reader:
                 line = reader.readline(MAX_LINE_BYTES + 1)
-    except OSError as exc: # deny, reset and timeout are subclasses
+    except OSError as exc: # refused, reset and timeout are subclasses
         raise CallFailed(f"{host}:{port}: {exc}") from exc
 
     if not line.endswith(b"\n"): # other side died middle of line
@@ -48,7 +48,7 @@ def call(host: str, port: int, request: dict, timeout: float) -> dict:
         raise CallFailed(f"{host}:{port}: not JSON") from exc
     if not isinstance(response, dict) or "ok" not in response:
         raise CallFailed(f"{host}:{port}: not a response")
-    
+
     if not response["ok"]:
         raise RemoteError(response)
     return response
