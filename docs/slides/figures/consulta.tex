@@ -1,0 +1,18 @@
+% Duas conversas reais entre quem pergunta e o nó 128: primeiro um teste de vida,
+% depois a consulta à palavra de exemplo. Em cima da seta, o que a mensagem quer dizer;
+% embaixo, o JSON que passa na rede. Os ids dos parágrafos estão simplificados.
+\begin{tikzpicture}
+  \tikzset{fala/.style={font=\footnotesize, above=1pt},
+           json/.style={font=\scriptsize\ttfamily, below=1pt, text=black!70},
+           ator/.style={draw, rounded corners=3pt, font=\footnotesize\bfseries, inner sep=5pt, minimum width=2.3cm}}
+  \node[ator] (a) at (0, 0) {Quem pergunta};
+  \node[ator, draw=chavecor, fill=chavecor!10] (b) at (11, 0) {Nó 128};
+  \draw[black!30, dashed] (a.south) -- (0, -5.5);
+  \draw[black!30, dashed] (b.south) -- (11, -5.5);
+  % Teste de vida.
+  \draw[pedido, shorten >=0pt, shorten <=0pt] (0, -0.95) -- node[fala] {Você está vivo?} node[json] {\{"op":"PING"\}} (11, -0.95);
+  \draw[resposta, shorten >=0pt, shorten <=0pt] (11, -2.05) -- node[fala] {Sim, sou o nó 128} node[json] {\{"ok":true,"node":\{"id":128,...\},"m":8,"version":1\}} (0, -2.05);
+  % Consulta.
+  \draw[pedido, shorten >=0pt, shorten <=0pt] (0, -3.3) -- node[fala] {O que você tem sobre \textit{curiosity}?} node[json] {\{"op":"GET","key":"kw:curiosity"\}} (11, -3.3);
+  \draw[resposta, shorten >=0pt, shorten <=0pt, draw=chavecor] (11, -4.5) -- node[fala, text=chavecor] {A palavra está nestes parágrafos} node[json] {\{"ok":true,"found":true,"value":["parágrafo 77",...],...\}} (0, -4.5);
+\end{tikzpicture}

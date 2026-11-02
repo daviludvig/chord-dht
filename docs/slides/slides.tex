@@ -437,33 +437,49 @@
   \end{columns}
 \end{frame}
 
-% Trilha C, 0,5 min.
-\begin{frame}{Nossa implementação}
+% Trilha C, 0,25 min.
+\begin{frame}{Nossa implementação: dentro de um nó}
   \centering
-  \resizebox{0.95\linewidth}{!}{\input{figures/processo.tex}}
+  \resizebox{\linewidth}{!}{\input{figures/processo.tex}}
 
-  \vspace{0.4em}
+  \vspace{1em}
   \footnotesize
   Regra: nunca segurar o \emph{lock} durante uma chamada remota, para evitar impasse
+\end{frame}
 
-  \vspace{0.3em}
+% Trilha C, 0,25 min.
+\begin{frame}{Nossa implementação: uma consulta}
+  \centering
+  \resizebox{\linewidth}{!}{\input{figures/consulta.tex}}
+
+  \vspace{0.5em}
   \scriptsize
-  \begin{tabular}{@{}l@{}}
-    \op{→ \{"op":"PING"\}} \hspace{1em} \op{← \{"ok":true,"node":\{"id":128,...\},"m":8,"version":1\}} \\
-    \op{→ \{"op":"GET","key":"kw:curiosity"\}} \\
-    \op{← \{"ok":true,"found":true,"value":["a1b2c3",...],"version":[14,128],...\}}
-  \end{tabular}
+  Cada mensagem é um objeto JSON em uma linha, sobre TCP. Os ids dos parágrafos estão simplificados.
+\end{frame}
 
-  \vspace{0.3em}
-  \begin{tabular}{@{}l@{\hspace{0.6em}}l@{\hspace{0.8em}}l@{\hspace{0.6em}}l@{}}
+% Trilha C, 0,25 min.
+\begin{frame}{Nossa implementação: as escolhas}
+  \centering
+  \small
+  \begin{tabular}{@{}ll@{}}
     \toprule
-    Linguagem & Python 3, biblioteca padrão & $r$ e $R$ & 3; lista inteira ao entrar~\cite{zave2017reasoning} \\
-    Mensagens & JSON por linha, em TCP & A cada 1 s & \op{stabilize} \\
-    $m$ & 8 & A cada 1 s & \op{check\_predecessor} \\
-    $\mathit{id}(\text{nó})$ & SHA-1(\op{ip:porta}) mod 256 & A cada 0,5 s & \op{fix\_fingers} \\
-    Busca & Iterativa & & \\
+    \textbf{Escolha} & \textbf{Valor} \\
+    \midrule
+    Linguagem & Python 3, só a biblioteca padrão \\
+    Mensagens & Um objeto JSON por linha, sobre TCP \\
+    Tamanho do id & $m = 8$ \\
+    $\mathit{id}(\text{nó})$ & SHA-1(\op{ip:porta}) mod 256 \\
+    Sucessores e réplicas & $r = R = 3$ \\
+    Ao entrar & Guarda a lista inteira de sucessores~\cite{zave2017reasoning} \\
+    A cada 1 s & \op{stabilize}, \op{check\_predecessor} \\
+    A cada 0,5 s & \op{fix\_fingers} \\
+    Busca & Iterativa \\
     \bottomrule
   \end{tabular}
+
+  \vspace{0.6em}
+  \footnotesize
+  A porta entra no id para rodar vários nós na mesma máquina
 \end{frame}
 
 % Trilha B, 0,5 min.
@@ -620,7 +636,7 @@
   \end{tabular}
 \end{frame}
 
-% Trilha D, 0,5 min.
+% Trilha D, 0,25 min.
 \begin{frame}{Limitações}
   \small
   \centering
