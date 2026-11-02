@@ -1,0 +1,20 @@
+% O problema: uma rede de nós sem coordenador, em que só um deles guarda a chave
+% procurada. O cliente não sabe qual é.
+\begin{tikzpicture}
+  \tikzset{aresta/.style={draw=black!25, line width=0.5pt},
+           duvida/.style={font=\scriptsize\bfseries, text=black!55}}
+  \foreach \n/\x/\y in {a/0.2/1.5, b/1.7/2.0, c/3.2/1.4, d/0.7/0.3,
+                        e/2.3/0.7, f/3.7/0.0, g/1.3/-0.9, h/3.0/-1.1} {
+    \node[no] (\n) at (\x,\y) {};
+  }
+  \foreach \p/\q in {a/b, b/c, a/d, b/e, c/e, c/f, d/e, d/g, e/g, e/h, f/h, g/h} {
+    \draw[aresta] (\p) -- (\q);
+  }
+  \node[no, dono] at (h) {};
+  \node[rotulochave, below=2pt] at (h) {\scriptsize tem a chave $k$};
+  \foreach \n in {a, b, c, e, f, g} {
+    \node[duvida, above right=-1pt] at (\n) {?};
+  }
+  \node[caixa] (cli) at (-1.9, 0.3) {cliente};
+  \draw[pedido] (cli) -- node[above=1pt, font=\scriptsize] {quem tem $k$?} (d);
+\end{tikzpicture}
