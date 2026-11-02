@@ -158,8 +158,8 @@
       \begin{itemize}
         \item Ids de $m$ bits num anel módulo $2^m$~\cite{karger1997consistent,stoica2003chord}
           \begin{itemize}
-            \item nó: SHA-1 do IP
-            \item chave: SHA-1 da chave
+            \item $\mathit{id}(\text{nó}) = \text{SHA-1}(\text{IP})$
+            \item $\mathit{id}(\text{chave}) = \text{SHA-1}(\text{chave})$
           \end{itemize}
         \item $m$ grande o bastante para colisões serem desprezíveis; nos exemplos, $m = 8$,
               ids de 0 a 255
@@ -261,7 +261,7 @@
         \item Python 3, só a biblioteca padrão
         \item Cada nó é um processo: servidor TCP, uma thread por conexão
         \item Mensagem = um objeto JSON por linha
-        \item $m = 8$ e id = SHA-1 de \op{ip:porta}, para vários nós numa máquina
+        \item $m = 8$ e $\mathit{id}(\text{nó}) = \text{SHA-1}(\op{ip:porta})$, para vários nós numa máquina
         \item Lista de $r = 3$ sucessores, inteira desde a entrada~\cite{zave2017reasoning}
         \item \op{stabilize} e \op{check\_predecessor} a cada 1 s; \op{fix\_fingers} a cada 0,5 s
         \item Regra: nunca segurar o \emph{lock} do nó durante uma chamada
