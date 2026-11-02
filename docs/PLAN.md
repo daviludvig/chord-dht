@@ -157,11 +157,11 @@ of Chord, with no mention of our choices, and only then our implementation.
 | Part                                   | Time  | Track |
 | -------------------------------------- | ----- | ----- |
 | Problem: finding a key among N peers; index server, flooding, DHT | 1.5 min | C |
-| Chord as a DHT, consistent hashing, fingers, a lookup on the reference ring | 2 min | A |
-| Join and stabilization                 | 1 min | A |
+| Chord as a DHT, consistent hashing, why successors are slow, the finger table, a lookup on the reference ring, why it is fast | 2.5 min | A |
+| Join and stabilization                 | 0.75 min | A |
 | Failures and replication in Chord      | 0.5 min | B |
 | Our implementation: processes, messages, threads, constants | 0.5 min | C |
-| Our replication; the owner crashes     | 1.5 min | B |
+| Our replication; the owner crashes     | 1.25 min | B |
 | Failure model and guarantees           | 1.5 min | B |
 | Application and recorded demo          | 2.5 min | D |
 | Limits and closing                     | 0.5 min | D |

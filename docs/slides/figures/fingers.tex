@@ -1,0 +1,23 @@
+% A finger table do nó 1: ele olha para 1+1, 1+2, 1+4, ..., 1+128 e guarda o primeiro
+% nó em cada um desses pontos ou depois. Os pontos dobram de distância, e os atalhos
+% resultantes são os nós 41, 85 e 178.
+\begin{tikzpicture}
+  \tikzset{n1/.style={minimum size=3mm}, r1/.style={rotulodestaque},
+           n41/.style={dono}, n85/.style={dono}, n178/.style={dono},
+           r41/.style={rotulodestaque}, r85/.style={rotulodestaque}, r178/.style={rotulodestaque},
+           atalho/.style={seta, draw=chavecor, line width=0.8pt, shorten >=2pt, shorten <=2pt},
+           ponto/.style={chave, minimum size=1.2mm}}
+  \desenhaanel
+  \foreach \s in {2, 3, 5, 9, 17, 33, 65, 129} {
+    \node[ponto] at ({\angulo{\s}}:\raio) {};
+  }
+  \node[rotulochave] at ({\angulo{33}}:{\raio+0.34}) {+32};
+  \node[rotulochave] at ({\angulo{65}}:{\raio+0.36}) {+64};
+  \node[rotulochave] at ({\angulo{135}}:{\raio-0.42}) {+128};
+  \arcochave{33}{41}
+  \arcochave{65}{85}
+  \arcochave{129}{178}
+  \draw[atalho] (n1) to[bend right=8] (n41);
+  \draw[atalho] (n1) to[bend right=8] (n85);
+  \draw[atalho] (n1) to[bend right=8] (n178);
+\end{tikzpicture}

@@ -172,45 +172,122 @@
   \end{columns}
 \end{frame}
 
-% Trilha A, 1 min.
-\begin{frame}{Busca com a finger table}
+% Trilha A, 0,25 min.
+\begin{frame}{Só com sucessores, a busca é lenta}
   \begin{columns}[T]
     \begin{column}{0.5\textwidth}
       \centering
-      \resizebox{0.9\linewidth}{!}{\input{figures/busca.tex}}
-
-      \vspace{0.5em}
-      \scriptsize
-      \begin{tabular}{ccc}
-        \toprule
-        $i$ & $1 + 2^{i-1}$ & $\mathit{finger}[i]$ \\
-        \midrule
-        1--6 & 2--33 & 41 \\
-        7 & 65 & 85 \\
-        8 & 129 & 178 \\
-        \bottomrule
-      \end{tabular}
+      \resizebox{\linewidth}{!}{\input{figures/sucessores.tex}}
     \end{column}
     \begin{column}{0.5\textwidth}
-      \footnotesize
+      \small
       \begin{itemize}
-        \item $\mathit{finger}[i] = \mathit{successor}(n + 2^{i-1})$, para $i = 1..m$
-        \item Cada passo vai ao finger mais próximo \emph{antes} do alvo
-        \item A distância até o alvo cai pelo menos à metade: no máximo $m$ passos
-        \item Com ids bem espalhados, $O(\log N)$ nós contatados, com alta probabilidade
-              (Teorema~IV.2 de~\cite{stoica2003chord})
-        \item Aqui, iterativa: quem busca pergunta a um nó por vez
+        \item Se cada nó só conhece o seguinte, a pergunta anda de nó em nó
+        \item O nó 1 procura o id 240: são \textbf{6 saltos} até chegar ao 233, que sabe que o
+              dono é o 250
+        \item A resposta é certa, mas com $N$ nós a busca pode passar por quase todos
       \end{itemize}
-      \vspace{0.2em}
-      \scriptsize
-      Busca de \op{kw:curiosity} (id 105) a partir do nó 1:\\
-      \passo{1} o finger mais próximo antes de 105 é o 85\\
-      \passo{2} $105 \in (85, 128]$: o 85 responde ao nó 1 ``dono = 128''
+      \vspace{0.5em}
+      \textbf{Como pular partes do anel?}
     \end{column}
   \end{columns}
 \end{frame}
 
-% Trilha A, 1 min.
+% Trilha A, 0,5 min.
+\begin{frame}{O que é a finger table}
+  \begin{columns}[T]
+    \begin{column}{0.56\textwidth}
+      \centering
+      \resizebox{\linewidth}{!}{\input{figures/fingers.tex}}
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \small
+      Uma pequena lista de \textbf{atalhos}: cada nó olha para pontos cada vez mais longe e
+      guarda o primeiro nó em cada ponto ou depois
+      \vspace{0.4em}
+
+      \centering
+      \scriptsize
+      \begin{tabular}{ccc}
+        \toprule
+        $i$ & Olha para & Atalho \\
+        \midrule
+        1 & $1 + 1 = 2$ & 41 \\
+        2 & $1 + 2 = 3$ & 41 \\
+        3 & $1 + 4 = 5$ & 41 \\
+        4 & $1 + 8 = 9$ & 41 \\
+        5 & $1 + 16 = 17$ & 41 \\
+        6 & $1 + 32 = 33$ & 41 \\
+        7 & $1 + 64 = 65$ & 85 \\
+        8 & $1 + 128 = 129$ & 178 \\
+        \bottomrule
+      \end{tabular}
+
+      \vspace{0.4em}
+      $\mathit{finger}[i] = \mathit{successor}(n + 2^{i-1})$
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% Trilha A, 0,5 min.
+\begin{frame}{Busca com a finger table}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \centering
+      \resizebox{\linewidth}{!}{\input{figures/busca.tex}}
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \small
+      O nó 1 procura \op{kw:curiosity}, de id 105
+
+      \vspace{0.5em}
+      \passo{1} Seus atalhos são 41, 85 e 178. O 178 passa do alvo, e o 85 é o mais próximo
+      antes dele: pergunta ao 85
+
+      \vspace{0.5em}
+      \passo{2} O 105 está entre o 85 e o sucessor dele, 128: o 85 responde ``o dono é o 128''
+
+      \vspace{0.5em}
+      \begin{itemize}
+        \item Se ainda estivesse longe, o 85 indicaria um atalho dele, e a busca continuaria
+        \item Aqui, quem busca pergunta a um nó por vez (busca iterativa)
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% Trilha A, 0,25 min.
+\begin{frame}{Por que a busca é rápida}
+  \centering
+  \resizebox{0.8\linewidth}{!}{\input{figures/metade.tex}}
+
+  \vspace{0.8em}
+  \raggedright
+  \small
+  \begin{itemize}
+    \item Cada atalho cobre pelo menos metade do que falta: no máximo $m$ passos
+    \item Com ids bem espalhados, $O(\log N)$ nós contatados, com alta probabilidade
+          (Teorema~IV.2 de~\cite{stoica2003chord})
+    \item O id 240 a partir do nó 1: \textbf{2 saltos}, em vez de 6
+  \end{itemize}
+
+  \vspace{0.3em}
+  \centering
+  \scriptsize
+  \begin{tabular}{rrr}
+    \toprule
+    Nós & Só com sucessores & Com finger table \\
+    \midrule
+    1.000 & cerca de 500 saltos & cerca de 5 saltos \\
+    1.000.000 & cerca de 500.000 saltos & cerca de 10 saltos \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{0.2em}
+  Valores médios: $N/2$ e $\frac{1}{2}\log_2 N$~\cite{stoica2003chord}
+\end{frame}
+
+% Trilha A, 0,75 min.
 \begin{frame}{Entrada e estabilização}
   \small
   \textbf{Entrar no anel}
@@ -311,7 +388,7 @@
   \end{columns}
 \end{frame}
 
-% Trilha B, 1 min.
+% Trilha B, 0,75 min.
 \begin{frame}{Quando o dono falha}
   \begin{columns}[T]
     \begin{column}{0.48\textwidth}

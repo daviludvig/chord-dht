@@ -1,0 +1,15 @@
+% Busca só com sucessores: o nó 1 procura o id 240, cujo dono é o 250. Cada nó só
+% conhece o seguinte, então a busca dá quase a volta toda: 6 saltos até o 233.
+\begin{tikzpicture}
+  \tikzset{n1/.style={minimum size=3mm}, r1/.style={rotulodestaque},
+           n250/.style={dono}, r250/.style={rotulodestaque}}
+  \desenhaanel
+  \chave{240}{240}
+  \foreach \a/\b in {1/41, 41/85, 85/128, 128/178, 178/191, 191/233} {
+    \draw[{Latex[length=1.8mm, width=1.4mm]}-, draw=black, line width=0.8pt]
+      ({\angulo{\b}+3}:\raio) arc[start angle={\angulo{\b}+3}, end angle={\angulo{\a}-1}, radius=\raio];
+  }
+  \foreach \p/\k in {21/1, 63/2, 106/3, 153/4, 184/5, 212/6} {
+    \node[passo] at ({\angulo{\p}}:{\raio-0.42}) {\k};
+  }
+\end{tikzpicture}
