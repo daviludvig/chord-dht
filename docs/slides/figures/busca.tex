@@ -1,18 +1,15 @@
-% Busca iterativa de kw:curiosity (id 105) a partir do nó 1: entre os atalhos 41, 85 e
-% 178, o mais próximo antes de 105 é o 85, porque o 178 passa do alvo. O 85 responde
-% ao nó 1 que o dono é o 128, porque 105 está em (85, 128]. Com isso, o nó 1 fala
-% direto com o 128 para buscar o dado.
+% Busca iterativa de kw:dead (id 240) a partir do nó 1, a mesma do slide sem atalhos:
+% entre os atalhos 41, 85 e 178, o mais próximo antes de 240 é o 178. O 178 indica o
+% 233, que sabe a resposta, porque 240 está em (233, 250]. Com isso, o nó 1 fala
+% direto com o 250 para buscar o dado.
 \begin{tikzpicture}
   \tikzset{n1/.style={minimum size=3mm}, r1/.style={rotulodestaque},
-           n128/.style={dono}, r128/.style={rotulodestaque}}
+           n250/.style={dono}, r250/.style={rotulodestaque}}
   \desenhaanel
-  \chave{105}{105}
-  \draw[finger] (n1) to[bend right=10] (n41);
-  \draw[finger] (n1) to[bend right=10] (n178);
-  \draw[pedido] (n1) to[bend right=14]
-    node[pos=0.35, passo] {1} (n85);
-  \draw[resposta] (n85) to[bend right=14]
-    node[pos=0.35, passo] {2} (n1);
-  \draw[recuperacao] (n1) to[bend right=12]
-    node[pos=0.5, passonovo] {3} (n128);
+  \chave{240}{240}
+  \draw[pedido] (n1) to[bend right=16] node[pos=0.72, passo] {1} (n178);
+  \draw[resposta] (n178) to[bend right=16] node[pos=0.28, passo] {2} (n1);
+  \draw[pedido] (n1) to[out=-95, in=-55, looseness=1.5] node[pos=0.45, passo] {3} (n233);
+  \draw[resposta] (n233) to[out=-5, in=-150, looseness=0.6] node[pos=0.38, passo] {4} (n1);
+  \draw[recuperacao] (n1) to[out=78, in=102, looseness=11] node[pos=0.5, passonovo] {5} (n250);
 \end{tikzpicture}

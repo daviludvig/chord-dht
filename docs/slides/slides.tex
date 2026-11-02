@@ -250,8 +250,8 @@
       \small
       \begin{itemize}
         \item Se cada nó só conhece o seguinte, a pergunta anda de nó em nó
-        \item O nó 1 procura o id 240: são \textbf{6 saltos} até chegar ao 233, que sabe que o
-              dono é o 250
+        \item O nó 1 procura \op{kw:dead}, de id 240: são \textbf{6 saltos} até chegar ao 233, que
+              sabe que o dono é o 250
         \item A resposta é certa, mas com $N$ nós a busca pode passar por quase todos
       \end{itemize}
       \vspace{0.5em}
@@ -305,24 +305,26 @@
     \end{column}
     \begin{column}{0.5\textwidth}
       \small
-      O nó 1 procura \op{kw:curiosity}, de id 105
+      O nó 1 procura \op{kw:dead}, de id 240
 
-      \vspace{0.5em}
-      \passo{1} Seus atalhos são 41, 85 e 178. O 178 passa do alvo, e o 85 é o mais próximo
-      antes dele: pergunta ao 85
+      \vspace{0.4em}
+      \footnotesize
+      \passo{1} Seus atalhos são 41, 85 e 178. O mais próximo antes do 240 é o 178: pergunta a ele
 
-      \vspace{0.5em}
-      \passo{2} O 105 está entre o 85 e o sucessor dele, 128. A resposta volta ao nó 1:
-      ``o dono é o 128''
+      \vspace{0.3em}
+      \passo{2} ``Não sei: pergunte ao 233''
 
-      \vspace{0.5em}
-      \passonovo{3} O nó 1 vai direto ao 128 buscar o dado
+      \vspace{0.3em}
+      \passo{3} O nó 1 pergunta ao 233
 
-      \vspace{0.5em}
-      \begin{itemize}
-        \item Se ainda estivesse longe, o 85 indicaria um atalho dele, e o nó 1 continuaria
-        \item Quem busca pergunta a um nó por vez: é a busca iterativa
-      \end{itemize}
+      \vspace{0.3em}
+      \passo{4} O 240 está entre o 233 e o sucessor dele, 250: ``o dono é o 250''
+
+      \vspace{0.3em}
+      \passonovo{5} O nó 1 vai direto ao 250 buscar o dado
+
+      \vspace{0.4em}
+      Quem busca pergunta a um nó por vez: é a busca iterativa
     \end{column}
   \end{columns}
 \end{frame}
@@ -339,7 +341,7 @@
     \item Cada atalho cobre pelo menos metade do que falta: no máximo $m$ passos
     \item Com ids bem espalhados, $O(\log N)$ nós contatados, com alta probabilidade
           (Teorema~IV.2 de~\cite{stoica2003chord})
-    \item O id 240 a partir do nó 1: \textbf{2 saltos}, em vez de 6
+    \item \op{kw:dead} a partir do nó 1: \textbf{2 saltos}, em vez de 6
   \end{itemize}
 
   \vspace{0.3em}
