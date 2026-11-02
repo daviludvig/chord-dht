@@ -1,0 +1,21 @@
+% Por que o 41 responde 85: dos seus atalhos, 85, 128 e 178, os dois últimos passam do
+% id 105 procurado, e o 85 é o último antes dele.
+\begin{tikzpicture}
+  \tikzset{rot/.style={font=\scriptsize}, atalho/.style={seta, draw=black!55, shorten >=2pt, shorten <=2pt}}
+  \draw[black!30, line width=0.6pt] (0, 0) -- (7.4, 0);
+  \node[no, minimum size=3mm] (a) at (0, 0) {};
+  \node[no] (b) at (2.6, 0) {};
+  \node[chave, minimum size=2.2mm] (k) at (4.0, 0) {};
+  \node[no, fill=falhacor] (c) at (5.1, 0) {};
+  \node[no, fill=falhacor] (d) at (7.2, 0) {};
+  \node[rot, below=3pt] at (a) {\textbf{41}};
+  \node[rot, below=3pt] at (b) {\textbf{85}};
+  \node[rot, below=3pt, text=chavecor] at (k) {105};
+  \node[rot, below=3pt, text=falhacor] at (c) {128};
+  \node[rot, below=3pt, text=falhacor] at (d) {178};
+  \draw[seta, line width=0.8pt, shorten >=2pt, shorten <=2pt] (a) to[bend left=30] (b);
+  \draw[atalho, draw=falhacor!60] (a) to[bend left=38] (c);
+  \draw[atalho, draw=falhacor!60] (a) to[bend left=42] (d);
+  \node[rot, text=falhacor] at (6.15, -0.72) {passam do 105};
+  \node[rot] at (2.6, -0.72) {pergunte a este};
+\end{tikzpicture}
