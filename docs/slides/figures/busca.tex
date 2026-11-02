@@ -5,21 +5,21 @@
 % em escala, para espaçar a figura.
 \begin{tikzpicture}
   \def\r{2.4}
-  \draw[anel] (210:\r) arc[start angle=210, end angle=5, radius=\r];
-  \draw[anel, dotted, line width=1.1pt] (5:\r) arc[start angle=5, end angle=-150, radius=\r];
-  \node[font=\huge\bfseries, text=black!70, fill=white, inner sep=3pt] at (-72:\r) {...};
-  \foreach \n/\a in {n1/5, n178/210, n191/165, n233/115, n250/55} {
+  \draw[anel] (293:\r) arc[start angle=293, end angle=88, radius=\r];
+  \draw[anel, dotted, line width=1.1pt] (88:\r) arc[start angle=88, end angle=-67, radius=\r];
+  \node[font=\huge\bfseries, text=black!70, fill=white, inner sep=3pt] at (11:\r) {...};
+  \foreach \n/\a in {n1/88, n178/293, n191/248, n233/198, n250/138} {
     \node[no] (\n) at (\a:\r) {};
   }
   \node[no, minimum size=3.2mm] at (n1) {};
   \node[no, dono] at (n250) {};
-  \node[rotulono, font=\small\bfseries, right=2pt] at (n1) {1};
-  \node[rotulono, font=\small, below left=1pt] at (n178) {178};
-  \node[rotulono, font=\small, left=2pt] at (n191) {191};
-  \node[rotulono, font=\small, above left=1pt] at (n233) {233};
-  \node[rotulono, font=\small\bfseries, above right=1pt] at (n250) {250};
-  \node[chave] (k) at (85:\r) {};
-  \node[font=\small, text=chavecor, above=2pt] at (k) {240};
+  \node[rotulono, font=\small\bfseries, above=2pt] at (n1) {1};
+  \node[rotulono, font=\small, below right=1pt] at (n178) {178};
+  \node[rotulono, font=\small, below left=1pt] at (n191) {191};
+  \node[rotulono, font=\small, left=2pt] at (n233) {233};
+  \node[rotulono, font=\small\bfseries, above left=1pt] at (n250) {250};
+  \node[chave] (k) at (168:\r) {};
+  \node[font=\small, text=chavecor, left=2pt] at (k) {240};
   \draw[pedido] (n1) to[bend right=10] node[pos=0.5, passo] {1} (n178);
   \draw[resposta] (n178) to[bend right=10] node[pos=0.5, passo] {2} (n1);
   \draw[pedido] (n1) to[bend right=12] node[pos=0.5, passo] {3} (n233);
