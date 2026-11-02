@@ -11,7 +11,7 @@ can connect what is on the screen to what the talk has just explained.
 | ---- | --------- | ----- |
 | 1 | The ring starts, `cli ring`, `JOIN` lines | Hashing, Entrada |
 | 2 | The book is indexed, with `replicas=3` | Nossa replicação |
-| 3 | A lookup from node 1 shows the path `1 → 85` and owner 128 | Busca |
+| 3 | A lookup from node 1 shows the path `1 → 178 → 233` and owner 250 | Busca |
 | 4 | `search curiosity fire` asks nodes 128 and 178 | Aplicação |
 | 5 | Node 128 is killed | Falha, marker 2 |
 | 6 | `FAIL` and `SUCC` on node 85; `PRED` and `REPL` on node 178 | Falha, markers 3, 4 and 5 |
@@ -31,7 +31,7 @@ curl -fL --create-dirs -o run/frankenstein.txt https://www.gutenberg.org/cache/e
 python3 -m app.library index run/frankenstein.txt
 
 # step 3; port 7402 is node 1, the start of the lookup on the slide
-python3 -m chord.cli --node 127.0.0.1:7402 lookup kw:curiosity
+python3 -m chord.cli --node 127.0.0.1:7402 lookup kw:dead
 
 # step 4
 python3 -m app.library search curiosity fire
@@ -52,8 +52,8 @@ python3 -m chord.cli lookup kw:curiosity
 python3 scripts/ring.py down
 ```
 
-Step 3 needs the `--node` flag. The default bootstrap, port 7400, is node 250, and
-its path is `250 → 85`, which does not match the slide.
+Step 3 needs the `--node` flag. The default bootstrap, port 7400, is node 250, so
+the path would not start at node 1 and would not match the slide.
 
 The system does not exist yet, so these commands have not been run. #14 adds the
 expected output of each step, from the evidence of #12, and checks them on the
