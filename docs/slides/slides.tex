@@ -225,33 +225,36 @@
       \resizebox{\linewidth}{!}{\input{figures/fingers.tex}}
     \end{column}
     \begin{column}{0.44\textwidth}
-      \small
+      \footnotesize
       Uma pequena lista de \textbf{atalhos}: o nó soma 1, 2, 4, 8... ao seu id e guarda o
       primeiro nó que existe a partir de cada ponto
 
-      \vspace{0.5em}
+      \vspace{0.3em}
       \centering
       \scriptsize
-      \begin{tabular}{@{}ll@{}}
+      \begin{tabular}{ccc}
         \toprule
-        \textbf{Nó 1 olha para} & \textbf{Primeiro nó} \\
+        $i$ & Olha para & Atalho \\
         \midrule
-        2, 3, 5, 9, 17, 33 & 41 \\
-        65 & 85 \\
-        129 & 178 \\
+        1 & $1 + 1 = 2$ & 41 \\
+        2 & $1 + 2 = 3$ & 41 \\
+        3 & $1 + 4 = 5$ & 41 \\
+        4 & $1 + 8 = 9$ & 41 \\
+        5 & $1 + 16 = 17$ & 41 \\
+        6 & $1 + 32 = 33$ & 41 \\
+        7 & $1 + 64 = 65$ & 85 \\
+        8 & $1 + 128 = 129$ & 178 \\
         \bottomrule
       \end{tabular}
 
-      \vspace{0.5em}
-      \raggedright
-      \small
-      41, 85 e 178 não têm nada de especial: são só os nós que existem depois desses pontos
-      (o 128 fica antes do 129). Com mais nós, haveria mais atalhos diferentes.
-
-      \vspace{0.4em}
-      \centering
-      \footnotesize
+      \vspace{0.3em}
       $\mathit{finger}[i] = \mathit{successor}(n + 2^{i-1})$
+
+      \vspace{0.3em}
+      \raggedright
+      \footnotesize
+      41, 85 e 178 não têm nada de especial: são só os nós que existem depois desses pontos
+      (o 128 fica antes do 129).
     \end{column}
   \end{columns}
 \end{frame}
