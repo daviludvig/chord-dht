@@ -200,7 +200,7 @@
         \item \scriptsize\mbox{$\mathit{id}(\text{nó}) = \text{SHA-1}(\text{IP}) \bmod 2^m$}
         \item \scriptsize\mbox{$\mathit{id}(\text{chave}) = \text{SHA-1}(\text{chave}) \bmod 2^m$}
         \item \footnotesize Nos exemplos, $m = 8$: 256 posições, de 0 a 255. Na prática, $m$ é grande,
-              para evitar colisões
+              para dois nós nunca caírem no mesmo id
       \end{itemize}
     \end{column}
   \end{columns}
@@ -279,12 +279,6 @@
 
       \vspace{0.3em}
       $\mathit{finger}[i] = \mathit{successor}(n + 2^{i-1})$
-
-      \vspace{0.3em}
-      \raggedright
-      \footnotesize
-      41, 85 e 178 não têm nada de especial: são só os nós que existem depois desses pontos
-      (o 128 fica antes do 129).
     \end{column}
   \end{columns}
 \end{frame}
