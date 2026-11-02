@@ -149,29 +149,27 @@
 % Trilha A, 0,25 min.
 \begin{frame}{Um lugar no anel para nós e chaves}
   \begin{columns}[T]
-    \begin{column}{0.54\textwidth}
+    \begin{column}{0.5\textwidth}
       \centering
-      \resizebox{0.9\linewidth}{!}{\input{figures/ids.tex}}
+      \resizebox{0.95\linewidth}{!}{\input{figures/ids.tex}}
 
       \vspace{0.3em}
       \raggedright
       \scriptsize
       \textbf{Chave} \op{"kw:curiosity"}\\
-      SHA-1 $=$ \op{41eb...7869}, e $\bmod 256 =$ \textbf{105}\\[0.5em]
+      \mbox{SHA-1 $=$ \op{41eb...7869}, e mod 256 $=$ \textbf{105}}\\[0.5em]
       \textbf{Nó} \op{"127.0.0.1:7404"}\\
-      SHA-1 $=$ \op{6f7f...b980}, e $\bmod 256 =$ \textbf{128}
+      \mbox{SHA-1 $=$ \op{6f7f...b980}, e mod 256 $=$ \textbf{128}}
     \end{column}
-    \begin{column}{0.46\textwidth}
+    \begin{column}{0.5\textwidth}
       \footnotesize
       \begin{itemize}
         \item Para saber que nó guarda cada chave, é preciso compará-los: por isso os dois
               ganham um número, o \textbf{id}, que é sua posição no anel
         \item O SHA-1 dá 160 bits, e o id fica com $m$ deles~\cite{stoica2003chord}:
-          \begin{itemize}
-            \item $\mathit{id}(\text{nó}) = \text{SHA-1}(\text{IP}) \bmod 2^m$
-            \item $\mathit{id}(\text{chave}) = \text{SHA-1}(\text{chave}) \bmod 2^m$
-          \end{itemize}
-        \item Nos exemplos, $m = 8$: 256 posições, de 0 a 255. Na prática, $m$ é grande,
+        \item \scriptsize\mbox{$\mathit{id}(\text{nó}) = \text{SHA-1}(\text{IP}) \bmod 2^m$}
+        \item \scriptsize\mbox{$\mathit{id}(\text{chave}) = \text{SHA-1}(\text{chave}) \bmod 2^m$}
+        \item \footnotesize Nos exemplos, $m = 8$: 256 posições, de 0 a 255. Na prática, $m$ é grande,
               para evitar colisões
       \end{itemize}
     \end{column}
