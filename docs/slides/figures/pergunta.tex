@@ -1,0 +1,15 @@
+% A pergunta, sem termos técnicos: uma pessoa quer um dado que está em algum dos
+% muitos computadores da rede, e não sabe em qual.
+\begin{tikzpicture}
+  \node[cloud, cloud puffs=14, cloud puff arc=110, aspect=1.6, draw=black!35,
+        fill=black!4, minimum width=7.2cm, minimum height=4.4cm] (rede) at (6, 0) {};
+  \foreach \x/\y in {4.3/0.7, 5.1/-0.5, 5.6/1.1, 6.3/0.2, 6.9/1.0, 7.5/-0.2,
+                     7.9/0.6, 4.7/-1.0, 6.0/-1.1, 8.0/-1.25, 3.8/-0.1, 8.3/-0.4} {
+    \node[no] at (\x, \y) {};
+  }
+  \node[no, dono, minimum size=3.5mm] (dado) at (6.9, -0.45) {};
+  \node[font=\footnotesize, text=black!60] at (6, 2.6) {milhares de computadores, sem ninguém no comando};
+  \node[draw, rounded corners=3pt, font=\small, minimum width=1.3cm, minimum height=0.8cm] (voce) at (0, 0) {Você};
+  \draw[seta, line width=0.8pt, shorten >=3pt] (voce) -- node[above=2pt, font=\small\bfseries] {?} (rede.west);
+  \node[font=\footnotesize, text=chavecor, below=3pt] at (dado) {o dado};
+\end{tikzpicture}
