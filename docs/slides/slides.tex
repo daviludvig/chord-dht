@@ -439,37 +439,24 @@
 
 % Trilha C, 0,5 min.
 \begin{frame}{Nossa implementação}
-  \begin{columns}[T]
-    \begin{column}{0.46\textwidth}
-      \centering
-      \resizebox{\linewidth}{!}{\input{figures/processo.tex}}
+  \centering
+  \resizebox{0.95\linewidth}{!}{\input{figures/processo.tex}}
 
-      \vspace{0.5em}
-      \raggedright
-      \footnotesize
-      Regra: nunca segurar o \emph{lock} durante uma chamada remota, para evitar impasse entre
-      \op{stabilize} e \op{notify}
-    \end{column}
-    \begin{column}{0.54\textwidth}
-      \scriptsize
-      \begin{tabular}{@{}ll@{}}
-        \toprule
-        \textbf{Escolha} & \textbf{Valor} \\
-        \midrule
-        Linguagem & Python 3, biblioteca padrão \\
-        Mensagens & Um JSON por linha, em TCP \\
-        $m$ & 8 \\
-        $\mathit{id}(\text{nó})$ & SHA-1(\op{ip:porta}) mod 256 \\
-        $r$ e $R$ & 3 \\
-        Sucessores & Lista inteira ao entrar~\cite{zave2017reasoning} \\
-        A cada 1 s & \op{stabilize} \\
-                   & \op{check\_predecessor} \\
-        A cada 0,5 s & \op{fix\_fingers} \\
-        Busca & Iterativa \\
-        \bottomrule
-      \end{tabular}
-    \end{column}
-  \end{columns}
+  \vspace{0.4em}
+  \footnotesize
+  Regra: nunca segurar o \emph{lock} durante uma chamada remota, para evitar impasse
+
+  \vspace{0.5em}
+  \scriptsize
+  \begin{tabular}{@{}l@{\hspace{0.6em}}l@{\hspace{0.8em}}l@{\hspace{0.6em}}l@{}}
+    \toprule
+    Linguagem & Python 3, biblioteca padrão & $r$ e $R$ & 3; lista inteira ao entrar~\cite{zave2017reasoning} \\
+    Mensagens & JSON por linha, em TCP & A cada 1 s & \op{stabilize} \\
+    $m$ & 8 & A cada 1 s & \op{check\_predecessor} \\
+    $\mathit{id}(\text{nó})$ & SHA-1(\op{ip:porta}) mod 256 & A cada 0,5 s & \op{fix\_fingers} \\
+    Busca & Iterativa & & \\
+    \bottomrule
+  \end{tabular}
 \end{frame}
 
 % Trilha B, 0,5 min.
@@ -526,7 +513,7 @@
 % aula 20 (Modelos de Sistema) e usar os mesmos termos.
 \begin{frame}{Modelo de falhas}
   \centering
-  \resizebox{0.7\linewidth}{!}{\input{figures/parada.tex}}
+  \resizebox{0.85\linewidth}{!}{\input{figures/parada.tex}}
 
   \vspace{0.8em}
   \small
