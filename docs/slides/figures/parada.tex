@@ -1,0 +1,14 @@
+% Falha por parada: o nó funciona até parar e não volta. Reiniciar cria um nó novo,
+% vazio, e uma suspeita vem de um timeout sem resposta.
+\begin{tikzpicture}
+  \tikzset{rot/.style={font=\scriptsize}}
+  \draw[-{Latex[length=2mm, width=1.5mm]}, draw=black!40] (0, -0.45) -- (6.6, -0.45) node[right, rot, text=black!60] {tempo};
+  \draw[line width=2pt] (0.2, 0.75) -- (2.8, 0.75);
+  \node[morto] at (2.8, 0.75) {};
+  \node[rot, above=2pt] at (1.4, 0.75) {o nó funciona};
+  \node[rot, above=3pt, text=falhacor] at (2.8, 0.85) {parou};
+  \draw[black!30, dashed] (2.95, 0.75) -- (6.2, 0.75);
+  \node[rot, text=black!55, above=1pt] at (4.6, 0.75) {não volta};
+  \draw[line width=2pt, draw=recuperacor] (3.9, 0.3) -- (6.2, 0.3);
+  \node[rot, text=recuperacor, below=1pt] at (5.05, 0.3) {reinício: nó novo, vazio};
+\end{tikzpicture}

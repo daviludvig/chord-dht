@@ -1,0 +1,30 @@
+% Duas ideias do Chord. Em cima, a lista de sucessores: se o primeiro falha, o nó
+% passa ao próximo vivo. Embaixo, as réplicas: nos nós seguintes ao dono da chave.
+\begin{tikzpicture}
+  \tikzset{rot/.style={font=\scriptsize}, tit/.style={font=\scriptsize\bfseries, anchor=west}}
+  \node[tit] at (-0.2, 1.05) {Lista de $r = 3$ sucessores};
+  \node[no, minimum size=3mm] (n) at (0, 0) {};
+  \node[morto] (s1) at (1.6, 0) {};
+  \node[no, novo] (s2) at (3.2, 0) {};
+  \node[no] (s3) at (4.8, 0) {};
+  \node[rot, below=4pt] at (n) {$n$};
+  \node[rot, below=4pt, text=falhacor] at (s1) {1º, falhou};
+  \node[rot, below=4pt, text=recuperacor] at (s2) {2º, vivo};
+  \node[rot, below=4pt] at (s3) {3º};
+  \draw[seta, draw=falhacor, dashed, shorten >=5pt, shorten <=2pt] (n) -- (s1);
+  \draw[recuperacao] (n) to[bend left=38] (s2);
+  \draw[draw=black!30, line width=0.5pt, shorten >=2pt, shorten <=5pt] (s1) -- (s2);
+  \draw[draw=black!30, line width=0.5pt, shorten >=2pt, shorten <=2pt] (s2) -- (s3);
+  \node[tit] at (-0.2, -1.3) {Réplicas nos sucessores da chave};
+  \node[chave, minimum size=2.2mm] (k) at (0, -2.3) {};
+  \node[no, dono] (d) at (1.6, -2.3) {};
+  \node[no, replica] (r1) at (3.2, -2.3) {};
+  \node[no, replica] (r2) at (4.8, -2.3) {};
+  \node[rot, below=4pt, text=chavecor] at (k) {chave};
+  \node[rot, below=4pt, text=chavecor] at (d) {dono};
+  \node[rot, below=4pt] at (r1) {réplica};
+  \node[rot, below=4pt] at (r2) {réplica};
+  \draw[setachave, shorten >=3pt, shorten <=2pt] (k) -- (d);
+  \draw[replicacao] (d) -- (r1);
+  \draw[replicacao] (r1) -- (r2);
+\end{tikzpicture}

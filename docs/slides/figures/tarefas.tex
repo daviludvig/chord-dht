@@ -1,0 +1,19 @@
+% As três tarefas que cada nó repete: com quem o nó n fala em cada uma.
+\begin{tikzpicture}
+  \tikzset{rot/.style={font=\scriptsize}, msg/.style={seta, line width=0.7pt, shorten >=2pt, shorten <=2pt}}
+  \node[no, minimum size=3.5mm] (n) at (0, 0) {};
+  \node[no] (p) at (-3, 0) {};
+  \node[no] (s) at (3, 0) {};
+  \node[no] (f) at (2.1, 2.4) {};
+  \node[rot, below=3pt] at (n) {\textbf{nó $n$}};
+  \node[rot, below=3pt] at (p) {predecessor};
+  \node[rot, below=3pt] at (s) {sucessor};
+  \node[rot, above=3pt] at (f) {nó distante};
+  \draw[msg, draw=chavecor] (n) to[bend left=20] node[pos=0.5, fill=white, inner sep=1pt] {\passo{1}} (s);
+  \draw[msg, draw=chavecor, dashed] (s) to[bend left=20] (n);
+  \draw[msg, draw=falhacor] (n) -- node[pos=0.5, fill=white, inner sep=1pt] {\passofalha{2}} (p);
+  \draw[msg, draw=recuperacor] (n) -- node[pos=0.5, fill=white, inner sep=1pt] {\passonovo{3}} (f);
+  \draw[-{Latex[length=1.8mm, width=1.4mm]}, draw=black!55, line width=0.6pt]
+    (-0.35, 0.3) arc[start angle=220, end angle=-40, radius=0.46];
+  \node[rot, text=black!60] at (-0.1, 1.15) {sempre};
+\end{tikzpicture}

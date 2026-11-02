@@ -1,0 +1,19 @@
+% Até quantas falhas o dado sobrevive, com R = 3: uma cópia viva basta.
+\begin{tikzpicture}
+  \tikzset{rot/.style={font=\scriptsize, anchor=west}}
+  \node[font=\scriptsize\bfseries, anchor=west] at (-0.2, 0.65) {As 3 cópias de uma chave};
+  % Sem falhas.
+  \foreach \x in {0, 0.8, 1.6} { \node[no, dono] at (\x, 0) {}; }
+  \node[rot] at (2.15, 0) {Sem falhas};
+  % Uma falha.
+  \node[morto] at (0, -0.8) {};
+  \foreach \x in {0.8, 1.6} { \node[no, dono] at (\x, -0.8) {}; }
+  \node[rot, text=recuperacor] at (2.15, -0.8) {1 falha: o dado segue};
+  % Duas falhas.
+  \foreach \x in {0, 0.8} { \node[morto] at (\x, -1.6) {}; }
+  \node[no, dono] at (1.6, -1.6) {};
+  \node[rot, text=recuperacor] at (2.15, -1.6) {2 falhas: o dado segue};
+  % Três falhas.
+  \foreach \x in {0, 0.8, 1.6} { \node[morto] at (\x, -2.4) {}; }
+  \node[rot, text=falhacor] at (2.15, -2.4) {3 falhas: dado perdido};
+\end{tikzpicture}

@@ -1,0 +1,34 @@
+% O nó 100 entra entre o 85 e o 128. Seta cheia: sucessor; tracejada: predecessor.
+% Em três etapas, os ponteiros dos vizinhos passam a incluir o nó novo.
+\begin{tikzpicture}
+  \tikzset{suc/.style={seta, line width=0.7pt, shorten >=2pt, shorten <=2pt},
+           pre/.style={seta, dashed, draw=black!50, shorten >=2pt, shorten <=2pt},
+           lab/.style={font=\scriptsize, above=2pt},
+           entra/.style={no, novo}}
+  \foreach \y in {0, -2, -4} {
+    \node[no] (a\y) at (0.8, \y) {};
+    \node[entra] (b\y) at (2.8, \y) {};
+    \node[no] (c\y) at (4.8, \y) {};
+    \node[lab] at (a\y) {85};
+    \node[lab, text=recuperacor] at (b\y) {100};
+    \node[lab] at (c\y) {128};
+  }
+  \node[passo] at (0, 0) {1};
+  \node[passo] at (0, -2) {2};
+  \node[passo] at (0, -4) {3};
+  % 1: o 100 só conhece o seu sucessor.
+  \draw[suc] (a0) to[bend left=38] (c0);
+  \draw[pre] (c0) to[bend left=38] (a0);
+  \draw[suc] (b0) -- (c0);
+  % 2: o 128 adota o 100 como predecessor.
+  \draw[suc] (a-2) to[bend left=38] (c-2);
+  \draw[suc] (b-2) to[bend left=14] (c-2);
+  \draw[pre] (c-2) to[bend left=14] (b-2);
+  % 3: o 85 adota o 100 como sucessor, e o 100 adota o 85 como predecessor.
+  \draw[suc] (a-4) to[bend left=14] (b-4);
+  \draw[pre] (b-4) to[bend left=14] (a-4);
+  \draw[suc] (b-4) to[bend left=14] (c-4);
+  \draw[pre] (c-4) to[bend left=14] (b-4);
+  \draw[suc] (1.0, -5.1) -- (1.8, -5.1) node[right, font=\scriptsize, text=black] {sucessor};
+  \draw[pre] (3.1, -5.1) -- (3.9, -5.1) node[right, font=\scriptsize, text=black] {predecessor};
+\end{tikzpicture}

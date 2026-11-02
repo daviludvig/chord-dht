@@ -345,76 +345,112 @@
   Valores médios: $N/2$ e $\frac{1}{2}\log_2 N$~\cite{stoica2003chord}
 \end{frame}
 
-% Trilha A, 0,75 min.
-\begin{frame}{Entrada e estabilização}
-  \small
-  \textbf{Entrar no anel}
-  \begin{itemize}
-    \item Pede a qualquer nó conhecido: $\mathit{successor} = \op{find\_successor}(n)$
-    \item Começa sem predecessor; o resto vem da estabilização
-  \end{itemize}
-  \textbf{Tarefas periódicas de cada nó}
-  \begin{itemize}
-    \item \op{stabilize}: pergunta ao sucessor quem é o predecessor dele; se estiver
-          entre os dois, adota-o; depois avisa com \op{notify}: ``acho que sou o teu predecessor''
-    \item \op{fix\_fingers}: recalcula um finger por vez, em rodízio
-    \item \op{check\_predecessor}: \op{ping} no predecessor; se falhou, limpa o ponteiro,
-          para o \op{notify} poder aceitar outro
-  \end{itemize}
-  \textbf{Resultado}~\cite{stoica2003chord}
-  \begin{itemize}
-    \item Algum tempo depois da última entrada, os sucessores formam um ciclo com todos
-          os nós (Teorema~IV.3)
-    \item Só os sucessores garantem a correção; os fingers apenas aceleram
-  \end{itemize}
+% Trilha A, 0,5 min.
+\begin{frame}{Entrada no anel}
+  \begin{columns}[T]
+    \begin{column}{0.52\textwidth}
+      \centering
+      \resizebox{\linewidth}{!}{\input{figures/entrada.tex}}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \footnotesize
+      O nó 100 entra entre o 85 e o 128
+
+      \vspace{0.4em}
+      \passo{1} Pede a qualquer nó: \op{find\_successor(100)} dá 128. Aponta para ele e fica
+      sem predecessor
+
+      \vspace{0.4em}
+      \passo{2} Avisa o 128 com \op{notify}. O 128 o adota como predecessor e entrega as chaves
+      que agora são dele
+
+      \vspace{0.4em}
+      \passo{3} O 85 roda \op{stabilize}: pergunta ao 128 quem é o predecessor dele, vê o 100,
+      que está mais perto, e o adota como sucessor
+
+      \vspace{0.6em}
+      Algum tempo depois da última entrada, os sucessores formam um ciclo com todos os nós
+      (Teorema~IV.3 de~\cite{stoica2003chord})
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% Trilha A, 0,25 min.
+\begin{frame}{Tarefas periódicas}
+  \centering
+  \resizebox{0.62\linewidth}{!}{\input{figures/tarefas.tex}}
+
+  \vspace{0.6em}
+  \footnotesize
+  \begin{tabular}{@{}cl>{\raggedright\arraybackslash}p{0.34\linewidth}>{\raggedright\arraybackslash}p{0.24\linewidth}@{}}
+    \toprule
+    & \textbf{Tarefa} & \textbf{O que faz} & \textbf{Para quê} \\
+    \midrule
+    \passo{1} & \op{stabilize} & Pergunta ao sucessor quem é o predecessor dele e o avisa com \op{notify} & Manter o sucessor certo \\
+    \passofalha{2} & \op{check\_predecessor} & Testa se o predecessor responde & Limpar um predecessor morto \\
+    \passonovo{3} & \op{fix\_fingers} & Recalcula um atalho por vez, em rodízio & Manter a busca rápida \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{0.4em}
+  Só os sucessores garantem a correção; os fingers apenas aceleram~\cite{stoica2003chord}
 \end{frame}
 
 % Trilha B, 0,5 min.
 \begin{frame}{Falhas e replicação no Chord}
-  \textbf{Falhas}~\cite{stoica2003chord}
-  \begin{itemize}
-    \item Cada nó guarda uma lista de $r$ sucessores; se o primeiro falha, usa o próximo vivo
-    \item Se um nó falha durante uma busca, ela tenta a próxima melhor opção
-    \item Com $r = \Omega(\log N)$ e cada nó falhando com prob.~1/2, a busca ainda acha o
-          sucessor vivo (Teoremas~IV.5 e~IV.6)
-    \item Uma saída voluntária pode ser tratada como falha
-  \end{itemize}
-  \textbf{Replicação}
-  \begin{itemize}
-    \item O Chord só localiza: replicar é tarefa da aplicação~\cite{stoica2003chord}
-    \item As réplicas ficam nos nós que sucedem a chave, os da lista de sucessores~\cite{stoica2003chord}
-    \item A lista de sucessores avisa quando é preciso criar novas cópias
-  \end{itemize}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \centering
+      \resizebox{\linewidth}{!}{\input{figures/falhas.tex}}
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \footnotesize
+      \textbf{Falhas}~\cite{stoica2003chord}
+      \begin{itemize}
+        \item Se o sucessor falha, o nó usa o próximo vivo da lista
+        \item Se um nó falha durante a busca, ela tenta a próxima melhor opção
+        \item Com $r = \Omega(\log N)$ e cada nó falhando com prob.~1/2, a busca ainda acha o
+              sucessor vivo (Teoremas~IV.5 e~IV.6)
+        \item Uma saída voluntária pode ser tratada como falha
+      \end{itemize}
+      \textbf{Replicação}~\cite{stoica2003chord}
+      \begin{itemize}
+        \item O Chord só localiza: replicar é da aplicação
+        \item A lista de sucessores avisa quando é preciso criar novas cópias
+      \end{itemize}
+    \end{column}
+  \end{columns}
 \end{frame}
 
 % Trilha C, 0,5 min.
 \begin{frame}{Nossa implementação}
   \begin{columns}[T]
-    \begin{column}{0.56\textwidth}
+    \begin{column}{0.46\textwidth}
+      \centering
+      \resizebox{\linewidth}{!}{\input{figures/processo.tex}}
+
+      \vspace{0.5em}
+      \raggedright
       \footnotesize
-      \begin{itemize}
-        \item Python 3, só a biblioteca padrão
-        \item Cada nó é um processo: servidor TCP, uma thread por conexão
-        \item Mensagem = um objeto JSON por linha
-        \item $m = 8$ e $\mathit{id}(\text{nó}) = \text{SHA-1}(\op{ip:porta}) \bmod 256$, para vários nós numa máquina
-        \item Lista de $r = 3$ sucessores, inteira desde a entrada~\cite{zave2017reasoning}
-        \item \op{stabilize} e \op{check\_predecessor} a cada 1 s; \op{fix\_fingers} a cada 0,5 s
-        \item Regra: nunca segurar o \emph{lock} do nó durante uma chamada
-              remota (evita impasse no \op{stabilize}/\op{notify})
-      \end{itemize}
+      Regra: nunca segurar o \emph{lock} durante uma chamada remota, para evitar impasse entre
+      \op{stabilize} e \op{notify}
     \end{column}
-    \begin{column}{0.44\textwidth}
+    \begin{column}{0.54\textwidth}
       \scriptsize
       \begin{tabular}{@{}ll@{}}
         \toprule
-        \textbf{Anel}      & \op{PING} \\
-                           & \op{GET\_NEIGHBORS} \\
-                           & \op{NOTIFY} \\
-        \textbf{Busca}     & \op{LOOKUP\_STEP} \\
-                           & \op{FIND\_SUCCESSOR} \\
-        \textbf{Dados}     & \op{PUT}, \op{ADD}, \op{GET} \\
-                           & \op{REPLICATE} \\
-        \textbf{Depuração} & \op{STATE} \\
+        \textbf{Escolha} & \textbf{Valor} \\
+        \midrule
+        Linguagem & Python 3, biblioteca padrão \\
+        Mensagens & Um JSON por linha, em TCP \\
+        $m$ & 8 \\
+        $\mathit{id}(\text{nó})$ & SHA-1(\op{ip:porta}) mod 256 \\
+        $r$ e $R$ & 3 \\
+        Sucessores & Lista inteira ao entrar~\cite{zave2017reasoning} \\
+        A cada 1 s & \op{stabilize} \\
+                   & \op{check\_predecessor} \\
+        A cada 0,5 s & \op{fix\_fingers} \\
+        Busca & Iterativa \\
         \bottomrule
       \end{tabular}
     \end{column}
@@ -474,68 +510,83 @@
 % Trilha B, 0,5 min. TODO (#13): conferir os nomes das classes de falha na
 % aula 20 (Modelos de Sistema) e usar os mesmos termos.
 \begin{frame}{Modelo de falhas}
-  \textbf{Nós}
-  \begin{itemize}
-    \item Falha por parada (\emph{crash-stop}): um nó que para não volta
-    \item Reiniciar o processo cria um nó novo e vazio, que entra no anel
-  \end{itemize}
-  \textbf{Rede}
-  \begin{itemize}
-    \item TCP entre nós vivos: mensagens íntegras e em ordem
-    \item Sem partição de rede
-    \item Em rede local, \emph{timeout} de 0,5 s indica falha; uma suspeita errada é temporária
-  \end{itemize}
-  \textbf{Fora do modelo}
-  \begin{itemize}
-    \item Nós bizantinos, identidades falsas (Sybil), autenticação
-    \item Saída graciosa: uma saída é tratada como falha
-  \end{itemize}
+  \centering
+  \resizebox{0.7\linewidth}{!}{\input{figures/parada.tex}}
+
+  \vspace{0.8em}
+  \small
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.47\linewidth}>{\raggedright\arraybackslash}p{0.47\linewidth}@{}}
+    \toprule
+    \textcolor{recuperacor}{\textbf{Dentro do modelo}} & \textcolor{falhacor}{\textbf{Fora do modelo}} \\
+    \midrule
+    Falha por parada (\emph{crash-stop}) & Nós bizantinos, que mentem \\
+    TCP entre nós vivos: mensagens íntegras e em ordem & Identidades falsas (Sybil), autenticação \\
+    \emph{Timeout} de 0,5 s indica falha; uma suspeita errada é temporária & Partição de rede \\
+    Saída tratada como falha & Recuperar o estado de um nó que falhou \\
+    \bottomrule
+  \end{tabular}
 \end{frame}
 
-% Trilha B, 1 min.
+% Trilha B, 0,75 min.
 \begin{frame}{Garantias}
-  \footnotesize
-  \textbf{Do protocolo}~\cite{stoica2003chord}
-  \begin{itemize}
-    \item Após a última entrada, os sucessores formam um ciclo com todos (Teorema~IV.3)
-    \item $O(\log N)$ nós contatados com fingers corretos, com alta probabilidade (Teorema~IV.2);
-          só com sucessores corretos, a busca acerta em $O(N)$
-    \item Lista com $r = \Omega(\log N)$ e cada nó falhando com prob.~1/2: a busca acha o
-          sucessor vivo (Teoremas~IV.5 e~IV.6)
-  \end{itemize}
-  \textbf{Da nossa implementação} (com $r = R = 3$)
-  \begin{itemize}
-    \item Anel conectado com até 2 falhas seguidas entre duas estabilizações, com pelo
-          menos $r + 1 = 4$ nós vivos~\cite{zave2017reasoning}
-    \item Escrita com \op{replicas = 3} sobrevive a 2 falhas nas suas réplicas
-    \item Réplicas convergem; com o anel estável, a leitura vê a última escrita confirmada
-  \end{itemize}
-  \textbf{Não garantimos}
-  \begin{itemize}
-    \item Linearizabilidade nos reparos: consistência eventual, como no Dynamo~\cite{decandia2007dynamo}
-    \item Partição: cada lado pode virar um anel, e a estabilização não os une~\cite{stoica2003chord}
-    \item Correção em todo padrão de falhas: nenhuma versão publicada até 2012 é
-          correta; entradas e falhas podem desordenar o anel ou dividi-lo~\cite{zave2012lightweight}
-  \end{itemize}
+  \begin{columns}[T]
+    \begin{column}{0.46\textwidth}
+      \centering
+      \resizebox{\linewidth}{!}{\input{figures/limite.tex}}
+    \end{column}
+    \begin{column}{0.54\textwidth}
+      \footnotesize
+      \textbf{Do protocolo}~\cite{stoica2003chord}
+      \begin{itemize}
+        \item Após a última entrada, os sucessores formam um ciclo com todos (Teorema~IV.3)
+        \item $O(\log N)$ nós contatados com fingers corretos (Teorema~IV.2); só com sucessores
+              corretos, acerta em $O(N)$
+      \end{itemize}
+      \textbf{Da nossa implementação} ($r = R = 3$)
+      \begin{itemize}
+        \item Anel conectado com até 2 falhas seguidas entre duas estabilizações, com pelo
+              menos 4 nós vivos~\cite{zave2017reasoning}
+        \item Escrita com \op{replicas = 3} sobrevive a 2 falhas nas suas réplicas
+        \item Réplicas convergem; com o anel estável, a leitura vê a última escrita confirmada
+      \end{itemize}
+    \end{column}
+  \end{columns}
 \end{frame}
 
-% Trilha D, 0,5 min. TODO (#13): trocar o exemplo pela saída real de #10.
+% Trilha B, 0,25 min.
+\begin{frame}{O que não garantimos}
+  \begin{columns}[T]
+    \begin{column}{0.46\textwidth}
+      \centering
+      \resizebox{\linewidth}{!}{\input{figures/particao.tex}}
+    \end{column}
+    \begin{column}{0.54\textwidth}
+      \small
+      \begin{itemize}
+        \item \textbf{Partição:} cada lado pode virar um anel, e a estabilização não os
+              une~\cite{stoica2003chord}
+        \item \textbf{Correção em todo padrão de falhas:} nenhuma versão publicada até 2012 é
+              correta; entradas e falhas podem desordenar o anel ou dividi-lo~\cite{zave2012lightweight}
+        \item \textbf{Linearizabilidade nos reparos:} a leitura pode ver uma versão antiga; a
+              consistência é eventual, como no Dynamo~\cite{decandia2007dynamo}
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% Trilha D, 0,5 min. TODO (#13): trocar as contagens pela saída real de #10.
 \begin{frame}{Aplicação: índice distribuído de um livro}
-  \textbf{\textit{Frankenstein}, parágrafo por parágrafo, todo guardado na DHT}
+  \centering
+  \resizebox{\linewidth}{!}{\input{figures/busca_livro.tex}}
+
+  \vspace{0.8em}
+  \raggedright
+  \small
   \begin{itemize}
-    \item \op{doc:<id>} $\rightarrow$ seção e texto do parágrafo, gravado com \op{PUT}
-    \item \op{kw:<termo>} $\rightarrow$ lista de \op{doc\_id}, gravada com \op{ADD}, que é idempotente
-  \end{itemize}
-  \textbf{Buscar ``curiosity fire''}
-  \begin{itemize}
-    \item \op{kw:curiosity} está no nó 128; \op{kw:fire}, no 178
-    \item Interseção das duas listas, depois um \op{GET doc:<id>} por resultado
-    \item Os termos se espalham pelos nós: a busca é distribuída
-  \end{itemize}
-  \textbf{Por que um índice invertido}
-  \begin{itemize}
-    \item A DHT só acha chaves exatas; a busca por palavra é construída por cima,
-          um uso previsto para o Chord~\cite{stoica2003chord}
+    \item \textit{Frankenstein}, parágrafo por parágrafo, todo guardado na DHT
+    \item \op{doc:<id>}: o texto do parágrafo. \op{kw:<termo>}: a lista de parágrafos com o termo
+    \item A DHT só acha chaves exatas; a busca por palavra é construída por cima, um uso
+          previsto para o Chord~\cite{stoica2003chord}
   \end{itemize}
 \end{frame}
 
@@ -562,16 +613,20 @@
 
 % Trilha D, 0,5 min.
 \begin{frame}{Limitações}
-  \begin{itemize}
-    \item Sem coleta de lixo: um nó que sai do conjunto de réplicas mantém a cópia
-    \item Dois nós que se julgam donos da mesma chave podem perder um \op{ADD};
-          um conjunto que só cresce (CRDT) resolveria
-    \item Sem nós virtuais: com poucos nós, a carga fica desigual
-    \item Com $m = 8$, colisão de ids é provável em anéis grandes
-    \item Sem segurança: um nó pode mentir sobre o anel
-    \item A manutenção do anel segue o Chord~\cite{stoica2003chord};
-          Zave~\cite{zave2017reasoning} prova uma versão corrigida, que não implementamos
-  \end{itemize}
+  \small
+  \centering
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.52\linewidth}>{\raggedright\arraybackslash}p{0.42\linewidth}@{}}
+    \toprule
+    \textbf{Limite} & \textbf{O que resolveria} \\
+    \midrule
+    Um nó que sai do conjunto de réplicas mantém a cópia & Coleta de lixo \\
+    Dois nós que se julgam donos podem perder um \op{ADD} & Um conjunto que só cresce (CRDT) \\
+    Com poucos nós, a carga fica desigual & Nós virtuais~\cite{stoica2003chord} \\
+    Com $m = 8$, colisão de ids é provável em anéis grandes & Um $m$ maior \\
+    Um nó pode mentir sobre o anel & Autenticação \\
+    A manutenção do anel segue o Chord~\cite{stoica2003chord} & A versão corrigida de Zave~\cite{zave2017reasoning} \\
+    \bottomrule
+  \end{tabular}
 \end{frame}
 
 \begin{frame}[allowframebreaks]{Referências}
