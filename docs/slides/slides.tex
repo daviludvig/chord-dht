@@ -109,26 +109,44 @@
 % Trilha C, 0,5 min.
 \begin{frame}{Resposta 3: tabela hash distribuída (DHT)}
   \begin{columns}[T]
-    \begin{column}{0.48\textwidth}
+    \begin{column}{0.52\textwidth}
       \centering
       \resizebox{\linewidth}{!}{\input{figures/dht.tex}}
     \end{column}
-    \begin{column}{0.52\textwidth}
+    \begin{column}{0.48\textwidth}
       \small
       \begin{itemize}
-        \item Cada chave tem um lugar calculado, sem servidor central. No Chord,
-              \op{lookup(k)} devolve o nó responsável em $O(\log N)$
-              passos~\cite{stoica2003chord}
-        \item Cada nó conhece só $O(\log N)$ outros nós
-        \item \textcolor{falhacor}{Só acha a chave exata}: \op{kw:clerval} cai em 105, e
-              \op{kw:clerva}, quase igual, em 209, do outro lado
+        \item Uma tabela hash repartida entre os nós: o hash da chave diz em que nó ela
+              fica, sem servidor central
+        \item \textcolor{falhacor}{Só acha a chave exata}: \op{kw:curiosity} cai em 105, e
+              \op{kw:curious}, quase igual, em 202
         \item \textcolor{falhacor}{Exige manutenção}, porque nós entram e saem o tempo todo
       \end{itemize}
     \end{column}
   \end{columns}
 \end{frame}
 
-% Trilha A, 1 min.
+% Trilha A, 0,25 min.
+\begin{frame}{Chord: uma DHT em anel}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \centering
+      \resizebox{\linewidth}{!}{\input{figures/chord.tex}}
+    \end{column}
+    \begin{column}{0.52\textwidth}
+      \small
+      \begin{itemize}
+        \item Há várias DHTs, como CAN, Pastry e Tapestry, com custos diferentes; o Chord é
+              uma delas~\cite{stoica2003chord}
+        \item Os nós formam um anel, e cada um aponta para o seguinte
+        \item Uma única operação: \op{lookup(k)} devolve o nó responsável por $k$
+        \item $O(\log N)$ passos por busca, e cada nó conhece só $O(\log N)$ outros
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% Trilha A, 0,75 min.
 \begin{frame}{Hashing consistente}
   \begin{columns}[T]
     \begin{column}{0.5\textwidth}
@@ -185,7 +203,7 @@
       \end{itemize}
       \vspace{0.2em}
       \scriptsize
-      Busca de \op{kw:clerval} (id 105) a partir do nó 1:\\
+      Busca de \op{kw:curiosity} (id 105) a partir do nó 1:\\
       \passo{1} o finger mais próximo antes de 105 é o 85\\
       \passo{2} $105 \in (85, 128]$: o 85 responde ao nó 1 ``dono = 128''
     \end{column}
@@ -373,9 +391,9 @@
     \item \op{doc:<id>} $\rightarrow$ seção e texto do parágrafo, gravado com \op{PUT}
     \item \op{kw:<termo>} $\rightarrow$ lista de \op{doc\_id}, gravada com \op{ADD}, que é idempotente
   \end{itemize}
-  \textbf{Buscar ``clerval death''}
+  \textbf{Buscar ``curiosity fire''}
   \begin{itemize}
-    \item \op{kw:clerval} está no nó 128; \op{kw:death}, no 178
+    \item \op{kw:curiosity} está no nó 128; \op{kw:fire}, no 178
     \item Interseção das duas listas, depois um \op{GET doc:<id>} por resultado
     \item Os termos se espalham pelos nós: a busca é distribuída
   \end{itemize}
@@ -397,12 +415,12 @@
     \midrule
     \passo{1} & \op{ring.py up 8}, \op{cli ring}, linhas \op{JOIN} & Hashing, Entrada \\
     \passo{2} & \op{library index}, com \op{replicas=3} & Nossa replicação \\
-    \passo{3} & \op{cli -{}-node :7402 lookup kw:clerval}: $1 \rightarrow 85$ & Busca \\
-    \passo{4} & \op{library search clerval death} & Aplicação \\
+    \passo{3} & \op{cli -{}-node :7402 lookup kw:curiosity}: $1 \rightarrow 85$ & Busca \\
+    \passo{4} & \op{library search curiosity fire} & Aplicação \\
     \passo{5} & \op{ring.py kill 7404}: derruba o nó 128 & Falha \passofalha{2} \\
     \passo{6} & Logs: \op{FAIL}, \op{SUCC} (85); \op{PRED}, \op{REPL} (178) & Falha \passo{3} \passo{4} \passonovo{5} \\
     \passo{7} & \op{search} de novo: 178 e 191 respondem na hora & Falha \passonovo{6} \\
-    \passo{8} & \op{cli lookup kw:clerval}: $\{178, 191, 233\}$ & Falha \passonovo{5} \\
+    \passo{8} & \op{cli lookup kw:curiosity}: $\{178, 191, 233\}$ & Falha \passonovo{5} \\
     \bottomrule
   \end{tabular}
 \end{frame}

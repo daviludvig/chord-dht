@@ -1,14 +1,26 @@
-% DHT: cada chave exata tem um lugar calculado, então kw:clerval (105) leva direto
-% ao nó 128. Quase a mesma palavra, kw:clerva, cai em 209, do outro lado do anel:
-% o hash não preserva semelhança, e o nó 233 não sabe nada sobre clerval.
+% DHT em geral, antes de falar do Chord: o hash da chave diz em que nó ela fica.
+% A chave exata leva ao nó certo; quase a mesma palavra leva a outro lugar, porque
+% o hash não preserva semelhança. Os valores são os do anel de referência.
 \begin{tikzpicture}
-  \tikzset{n128/.style={dono}, r128/.style={rotulodestaque},
-           n233/.style={fill=falhacor, minimum size=3mm},
-           r233/.style={rotulomorto}}
-  \desenhaanel
-  \chave{105}{kw:clerval}  \arcochave{105}{128}
-  \node[chave, fill=falhacor] (k209) at ({\angulo{209}}:\raio) {};
-  \node[rotulochave, text=falhacor] at ({\angulo{209}}:{\raio+0.62}) {kw:clerva};
-  \draw[setachave, draw=falhacor] ({\angulo{209}}:{\raio-0.2})
-    arc[start angle={\angulo{209}}, end angle={\angulo{233}+4}, radius={\raio-0.2}];
+  \tikzset{chaveok/.style={font=\ttfamily\small, text=chavecor},
+           chaveerro/.style={font=\ttfamily\small, text=falhacor},
+           setaok/.style={seta, draw=chavecor},
+           setaerro/.style={seta, draw=falhacor},
+           rotulo/.style={font=\small}}
+  \node[chaveok] (k1) at (0, 2.5) {kw:curiosity};
+  \node[chaveerro] (k2) at (0, -2.5) {kw:curious};
+  \node[draw, rounded corners=2pt, font=\small, minimum width=1.5cm, minimum height=0.8cm] (h) at (0, 0) {hash};
+  \draw[setaok] (k1) -- ([xshift=-3mm]h.north);
+  \draw[setaerro] (k2) -- ([xshift=-3mm]h.south);
+  \draw[draw=black!25, rounded corners=4pt] (3.1, -2.9) rectangle (5.1, 2.9);
+  \node[font=\small, text=black!60] at (4.1, 3.2) {nós};
+  \foreach \n/\y in {a/2.3, b/1.15, c/0, d/-1.15, e/-2.3} {
+    \node[no, minimum size=3mm] (\n) at (3.6, \y) {};
+  }
+  \node[no, dono, minimum size=4mm] at (b) {};
+  \node[no, fill=falhacor, minimum size=4mm] at (d) {};
+  \draw[setaok, shorten >=3pt] (h.east) -- node[above, rotulo, text=chavecor, pos=0.45] {105} (b);
+  \draw[setaerro, shorten >=3pt] (h.east) -- node[below, rotulo, text=falhacor, pos=0.45] {202} (d);
+  \node[font=\footnotesize, text=chavecor, right=1pt, align=left] at (b) {tem os\\dados};
+  \node[font=\footnotesize, text=falhacor, right=1pt, align=left] at (d) {não\\tem};
 \end{tikzpicture}
