@@ -120,6 +120,10 @@ answers because `in_half_open(105, 85, 128)`. Started at node 233, the same
 lookup visits 233 → 41 → 85. If node 128 crashes, the owner becomes 178 and the
 replica set `{178, 191, 233}`.
 
+The slides compare lookups with `kw:dead`: `chord_hash("kw:dead") = 240`, so its owner
+is node 250. From node 1, with successors only, the lookup takes 6 hops, and with
+fingers it visits 1 → 178 → 233.
+
 ---
 
 ## 3. Transport
@@ -196,7 +200,9 @@ The client (§9) uses `CLIENT_TIMEOUT` instead.
    own id, the call goes straight to the local handler. A one-node ring calls
    itself on every stabilize tick.
 
-The server runs one thread per connection (`socketserver.ThreadingTCPServer`).
+The server runs one thread per connection (`socketserver.ThreadingTCPServer`), with
+an accept queue of 128 connections. Python's default of 5 overflows under concurrent
+calls and delays a connection past `RPC_TIMEOUT`, which makes a live node look dead.
 
 ---
 
