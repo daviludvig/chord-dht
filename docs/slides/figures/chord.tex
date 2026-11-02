@@ -1,0 +1,9 @@
+% O Chord organiza os nós em um anel: cada nó aponta para o seguinte, no sentido
+% horário. É o anel de referência, sem chaves, que entram no frame seguinte.
+\begin{tikzpicture}
+  \desenhaanel
+  \foreach \a/\b in {1/41, 41/85, 85/128, 128/178, 178/191, 191/233, 233/250, 250/257} {
+    \draw[{Latex[length=1.8mm, width=1.4mm]}-, draw=black, line width=0.6pt]
+      ({\angulo{\b}+3}:\raio) arc[start angle={\angulo{\b}+3}, end angle={\angulo{\a}-1}, radius=\raio];
+  }
+\end{tikzpicture}
