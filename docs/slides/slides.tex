@@ -16,7 +16,7 @@
 \usepackage{array}
 \usepackage{booktabs}
 \usepackage{tikz}
-\usetikzlibrary{arrows.meta, shapes.geometric, shapes.misc, calc}
+\usetikzlibrary{arrows.meta, shapes.geometric, shapes.misc, shapes.symbols, calc}
 
 % Cores dos passos: falha em vermelho, recuperação em verde, chave em azul.
 \definecolor{falhacor}{HTML}{BF0040}
@@ -50,7 +50,21 @@
   \titlepage
 \end{frame}
 
-% Trilha C, 0,5 min.
+% Trilha C, 0,25 min.
+\begin{frame}{A pergunta}
+  \centering
+  \resizebox{0.85\linewidth}{!}{\input{figures/pergunta.tex}}
+
+  \vspace{1em}
+  \Large
+  \textbf{Quem tem o dado que eu procuro?}
+
+  \vspace{0.5em}
+  \normalsize
+  Sem servidor central, e com computadores entrando e saindo o tempo todo
+\end{frame}
+
+% Trilha C, 0,25 min.
 \begin{frame}{O problema: onde está o dado?}
   \begin{columns}[T]
     \begin{column}{0.55\textwidth}
