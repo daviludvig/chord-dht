@@ -160,7 +160,7 @@ of Chord, with no mention of our choices, and only then our implementation.
 | Chord as a DHT, how to read the figures, consistent hashing, why successors are slow, the finger table, a lookup on the reference ring, why it is fast | 2.75 min | A |
 | Join and stabilization                 | 0.75 min | A |
 | Failures and replication in Chord      | 0.5 min | B |
-| Our implementation: inside a node, a query, our choices | 0.75 min | C |
+| Our implementation: inside a node, a query, asking another node, our choices | 1 min | C |
 | Our replication; the owner crashes     | 1.25 min | B |
 | Failure model and guarantees           | 1.5 min | B |
 | Application and recorded demo          | 2.5 min | D |
