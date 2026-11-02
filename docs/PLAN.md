@@ -157,26 +157,28 @@ the detail. The deck is `docs/slides/slides.tex` (#13).
 | Join and stabilization                 | 1 min | A |
 | Replication on successors; the owner crashes | 2 min | B |
 | Failure model and guarantees           | 1.5 min | B |
-| Implementation: processes, messages, threads | 1 min | C |
+| Implementation: processes, messages, threads | 0.5 min | C |
 | Application and recorded demo          | 3 min | D |
 | Limits and closing                     | 0.5 min | D |
 
 The demo is recorded, not run live, which the professor accepts: the video plays
 in its slot and the speaker narrates over it, so a failure in the room cannot
-cost us those minutes. It uses the reference ring (PROTOCOL §2.4) so that the ids
-on the slides are the ids on the screen. It shows real processes and a real `kill`, in one terminal session;
-the only cut is the wait while the book is indexed. The video stays out of the
-repository: keep it on the presenting laptop, with a copy on another member's.
+cost us those minutes. Each of its steps points to the frame that explains it
+(`docs/DEMO.md`). It uses the reference ring (PROTOCOL §2.4) so that the ids on
+the slides are the ids on the screen. It shows real processes and a real `kill`,
+in one terminal session; the only cut is the wait while the book is indexed. The
+video stays out of the repository: keep it on the presenting laptop, with a copy
+on another member's.
 Have the backup slide with the output of #12 ready in case the video does not
 play, and the ring ready to run on the same laptop, because the questions may
 ask for something the video does not show.
 
 The demo indexes *Frankenstein* (PROTOCOL §13), which is public domain and plain
-text. The application indexes it by paragraph, so a search
-prints passages of the book: about 700 `doc:` keys, about 6,900 `kw:` keys and
-about 31,000 `ADD` calls, an estimated two minutes of indexing on loopback. No
-value comes near `MAX_VALUE_BYTES`: the longest paragraph has 2.4 KB and the
-longest term list about 1.5 KB.
+text. The application indexes it by paragraph, so a search prints passages of
+the book: about 700 `doc:` keys, about 6,900 `kw:` keys and about 31,000 `ADD`
+calls, an estimated two minutes of indexing on loopback. No value comes near
+`MAX_VALUE_BYTES`: the longest paragraph has 2.4 KB and the longest term list
+about 1.5 KB.
 
 The book stays out of the repository and the zip. Whoever runs the application
 downloads it first, into the gitignored `run/`, and the README gives the command.
