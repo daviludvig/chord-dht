@@ -1,6 +1,6 @@
 % Busca iterativa de kw:clerval (id 105) a partir do nó 1: o nó 1 escolhe
 % no seu finger table o nó mais próximo antes de 105, que é o 85, e o 85
-% responde porque 105 está em (85, 128].
+% responde ao nó 1 que o dono é o 128, porque 105 está em (85, 128].
 \begin{tikzpicture}
   \tikzset{n1/.style={minimum size=3mm}, r1/.style={rotulodestaque},
            n128/.style={dono}, r128/.style={rotulodestaque}}
@@ -8,8 +8,8 @@
   \chave{105}{105}
   \draw[finger] (n1) to[bend right=10] (n41);
   \draw[finger] (n1) to[bend right=10] (n178);
-  \draw[pedido] (n1) to[bend right=12]
-    node[pos=0.55, fill=white, inner sep=1pt] {\passo{1}} (n85);
-  \draw[resposta] (n85) to[bend left=35]
-    node[pos=0.5, fill=white, inner sep=1pt] {\passo{2}} (n128);
+  \draw[pedido] (n1) to[bend right=14]
+    node[pos=0.35, fill=white, inner sep=1pt] {\passo{1}} (n85);
+  \draw[resposta] (n85) to[bend right=14]
+    node[pos=0.35, fill=white, inner sep=1pt] {\passo{2}} (n1);
 \end{tikzpicture}
