@@ -1,6 +1,5 @@
 """Local item store: versioned items and last-writer-wins merge."""
 
-
 import json
 import threading
 from collections.abc import Callable
@@ -11,6 +10,7 @@ from chord.core.constants import MAX_VALUE_BYTES
 from chord.core.ids import chord_hash
 
 Version = tuple[int, int]
+
 
 class TypeMismatch(Exception):
     """ADD on a key whose value is not a list."""
@@ -65,15 +65,15 @@ class Store:
 
     def _write(self, key: str, value: Any, writer_id: int) -> Item:
         """Caller holds the lock."""
-        current = self._items.get(key) # do not call get() because it would require the lock again
+        current = self._items.get(key)  # do not call get() because it would require the lock again
         counter = current.version[0] + 1 if current else 1
         item = Item(key, value, (counter, writer_id))
-        self._items[key] = item # do not call merge() because it would require the lock again
+        self._items[key] = item  # do not call merge() because it would require the lock again
         return item
 
     def write_add(self, key: str, member: Any, writer_id: int) -> tuple[Item, bool]:
         with self._lock:
-            current = self._items.get(key) # do not call get() because it would require the lock again
+            current = self._items.get(key)  # do not call get() because it would require the lock again
             members = current.value if current else []
             if not isinstance(members, list):
                 raise TypeMismatch(f"{key} is not a list")
