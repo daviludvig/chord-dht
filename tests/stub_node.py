@@ -1,4 +1,4 @@
-"""A stand-in for chord.node until the walking skeleton lands.
+""A stand-in for chord.node, so the launcher tests needs no ring.
 
 It takes the node's flags, binds the port and answers PING as a node does;
 any other op gets UNKNOWN_OP. Run it through the launcher with
