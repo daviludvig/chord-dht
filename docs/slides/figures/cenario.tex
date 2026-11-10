@@ -1,6 +1,7 @@
-% O cenário das duas figuras seguintes: o nó 233 quer os parágrafos de kw:curiosity
-% (id 105). Primeiro acha o dono, passando pelo 41 e pelo 85 (passos 1 a 4); depois
-% pega o dado com o dono, o 128 (passos 5 e 6).
+% O cenário das duas figuras seguintes: um cliente, que entra no anel pelo nó 233,
+% quer os parágrafos de kw:curiosity (id 105). O 233 acha o dono por ele, passando
+% pelo 41 e pelo 85 (passos 1 a 4); depois o cliente pega o dado com o dono, o 128
+% (passos 5 e 6), e com as réplicas.
 \begin{tikzpicture}
   \tikzset{n233/.style={minimum size=3.5mm}, r233/.style={rotulodestaque},
            n128/.style={dono}, r128/.style={rotulodestaque}}
@@ -15,6 +16,8 @@
   \draw[resposta] (n41) to[bend left=4] node[pos=0.55, passo] {2} (n233);
   \draw[pedido] (n233) to[bend left=14] node[pos=0.62, passo] {3} (n85);
   \draw[resposta] (n85) to[bend left=14] node[pos=0.62, passo] {4} (n233);
-  \draw[recuperacao] (n233) to[bend left=8] node[pos=0.62, passonovo] {5} (n128);
-  \draw[recuperacao, dashed] (n128) to[bend left=20] node[pos=0.5, passonovo] {6} (n233);
+  \node[caixa] (cli) at (-2.75, 1.55) {cliente};
+  \draw[pedido, {Latex[length=1.8mm, width=1.4mm]}-{Latex[length=1.8mm, width=1.4mm]}] (cli) -- (n233);
+  \draw[recuperacao] (cli) to[bend right=28] node[pos=0.45, passonovo] {5} (n128);
+  \draw[recuperacao, dashed] (n128) to[bend left=12] node[pos=0.72, passonovo] {6} (cli);
 \end{tikzpicture}

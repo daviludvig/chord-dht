@@ -1,21 +1,25 @@
 % O caminho de um pedido dentro de um nó: o servidor recebe a conexão, uma thread a
 % atende, consulta ou altera o estado e devolve a resposta. Outra thread roda as
-% tarefas periódicas sobre o mesmo estado, que por isso é protegido por um lock.
+% tarefas periódicas. O estado do anel e os dados têm um lock cada, e nenhum é pego
+% dentro do outro.
 \begin{tikzpicture}
   \tikzset{parte/.style={draw, rounded corners=2pt, font=\scriptsize, inner sep=4pt,
                          minimum height=1.05cm, minimum width=2.5cm, align=center},
-           estado/.style={parte, draw=chavecor, fill=chavecor!10, minimum width=3.2cm, align=left}}
-  \draw[black!45, rounded corners=4pt] (0, -1.85) rectangle (10.2, 2.05);
+           estado/.style={parte, draw=chavecor, fill=chavecor!10, minimum width=3.3cm,
+                          minimum height=0.95cm, align=left}}
+  \draw[black!45, rounded corners=4pt] (0, -2.6) rectangle (10.3, 2.05);
   \node[font=\scriptsize\bfseries, anchor=north west] at (0.05, 2.03) {Um nó = um processo Python};
-  \node[parte] (srv) at (1.5, 0.15) {\textbf{Servidor TCP}\\recebe as conexões};
-  \node[parte] (thr) at (4.6, 0.15) {\textbf{Uma thread}\\por conexão\\atende o pedido};
-  \node[estado] (st) at (8.35, 0.15) {\textbf{Estado do nó}\\predecessor\\3 sucessores\\8 fingers\\dados: chave, valor, versão\\\textit{lock}: uma thread por vez};
-  \node[parte] (mt) at (4.6, -1.25) {\textbf{Thread de manutenção}\\tarefas periódicas};
+  \node[parte] (srv) at (1.5, 0.45) {\textbf{Servidor TCP}\\recebe as conexões};
+  \node[parte] (thr) at (4.6, 0.45) {\textbf{Uma thread}\\por conexão\\atende o pedido};
+  \node[estado] (st) at (8.45, 0.95) {\textbf{Anel}: predecessor,\\3 sucessores, 8 fingers\\\textit{lock} do anel};
+  \node[estado] (dd) at (8.45, -0.4) {\textbf{Dados}: chave,\\valor e versão\\\textit{lock} dos dados};
+  \node[parte, align=left] (mt) at (4.3, -1.55) {\textbf{Thread de manutenção}\\\texttt{stabilize}: 1 s\\\texttt{check\_predecessor}: 1 s\\\texttt{fix\_fingers}: 0,5 s\\replicação: 5 s e após mudanças};
   \draw[pedido] (srv) -- (thr);
-  \draw[seta, {Latex[length=1.8mm, width=1.4mm]}-{Latex[length=1.8mm, width=1.4mm]}, shorten >=2pt, shorten <=2pt] (thr) -- (st);
-  \draw[pedido] (mt) -| (st);
-  \node[caixa, minimum height=0.7cm] (o) at (-3.3, 0.15) {outro nó};
+  \draw[seta, {Latex[length=1.8mm, width=1.4mm]}-{Latex[length=1.8mm, width=1.4mm]}, shorten >=2pt, shorten <=2pt] (thr.east) -- (st.west);
+  \draw[seta, {Latex[length=1.8mm, width=1.4mm]}-{Latex[length=1.8mm, width=1.4mm]}, shorten >=2pt, shorten <=2pt] (thr.east) -- (dd.west);
+  \draw[pedido] (mt.east) -- (dd.south west);
+  \node[caixa, minimum height=0.7cm] (o) at (-3.3, 0.45) {outro nó};
   \draw[pedido] (o) -- node[pos=0.45, above=1pt, font=\scriptsize] {pedido em JSON} (srv);
-  \draw[resposta] (thr.north) -- (4.6, 1.42) -- (-3.3, 1.42) -- (o.north);
-  \node[font=\scriptsize, above=1pt] at (-1.45, 1.42) {resposta em JSON};
+  \draw[resposta] (thr.north) -- (4.6, 1.62) -- (-3.3, 1.62) -- (o.north);
+  \node[font=\scriptsize, above=1pt] at (-1.45, 1.62) {resposta em JSON};
 \end{tikzpicture}
