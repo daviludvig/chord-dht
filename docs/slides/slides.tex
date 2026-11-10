@@ -665,25 +665,6 @@
 \end{frame}
 
 % Reserva: só se o vídeo não abrir. Ficam depois das referências, fora do tempo da fala.
-% TODO (#12): a saída gravada em tests/evidence/crash.txt.
-\begin{frame}[fragile]{Reserva: a queda do nó 128, gravada}
-  \scriptsize
-\begin{verbatim}
-$ python3 -m chord.cli put kw:curiosity '["p77"]'
-ok version=[1, 128] replicas=3
-$ python3 scripts/ring.py kill 7404
-n85  FAIL 128
-n85  SUCC [128, 178, 191] -> [178, 191]
-n85  SUCC [178, 191] -> [178, 191, 233]
-n178 FAIL 128
-n178 PRED 128 -> null
-n178 PRED null -> 85
-n178 REPL push 1 items -> 191, 233
-\end{verbatim}
-  Saída real do anel de 8 nós. Falta trocar pela versão completa de
-  \op{tests/evidence/crash.txt} (\#12), com o \op{get} antes e depois.
-\end{frame}
-
 % TODO (#11): as duas capturas do visualizador, antes e depois da queda.
 \begin{frame}{Reserva: o anel antes e depois da queda}
   \centering
