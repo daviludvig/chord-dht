@@ -1,7 +1,7 @@
 # Demo script
 
-The demo is a video, recorded after #8 and #10 are merged and played during the
-talk. Each step below points to the frame of `docs/slides/slides.tex` that
+The demo is a video, recorded after #6 to #10 and #12 are merged and played
+during the talk. Each step below points to the frame of `docs/slides/slides.tex` that
 explains it, and the video shows the step's number as a caption, so the audience
 can connect what is on the screen to what the talk has just explained.
 
@@ -16,7 +16,7 @@ can connect what is on the screen to what the talk has just explained.
 | 5 | Node 128 is killed | Falha, marker 2 |
 | 6 | `FAIL` and `SUCC` on node 85; `PRED` and `REPL` on node 178 | Falha, markers 3, 4 and 5 |
 | 7 | The same search answers at once, from 178 and 191 | Falha, marker 6 |
-| 8 | The replica set of `kw:curiosity` is now `{178, 191, 233}` | Falha, marker 5 |
+| 8 | `get` lists the replica set of `kw:curiosity`, now `{178, 191, 233}` | Falha, marker 5 |
 
 ## Commands
 
@@ -46,8 +46,8 @@ grep -E 'PRED|REPL' run/logs/node-7401.log
 # step 7
 python3 -m app.library search curiosity fire
 
-# step 8
-python3 -m chord.cli lookup kw:curiosity
+# step 8; get asks every replica and prints one row per node (#9)
+python3 -m chord.cli get kw:curiosity
 
 python3 scripts/ring.py down
 ```
