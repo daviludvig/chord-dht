@@ -1,6 +1,6 @@
 # Demo script
 
-The demo is a video, recorded after #6 to #10 and #12 are merged and played
+The demo is a video, recorded after #6 to #12 are merged and played
 during the talk. Each step below points to the frame of `docs/slides/slides.tex` that
 explains it, and the video shows the step's number as a caption, so the audience
 can connect what is on the screen to what the talk has just explained.
@@ -9,11 +9,11 @@ can connect what is on the screen to what the talk has just explained.
 
 | Step | On screen | Frame |
 | ---- | --------- | ----- |
-| 1 | The ring starts, `cli ring`, `JOIN` lines | Hashing, Entrada |
+| 1 | The ring starts, `cli ring`, `JOIN` lines; the visualizer draws it | Hashing, Entrada |
 | 2 | The book is indexed, with `replicas=3` | Nossa replicação |
 | 3 | A lookup from node 1 shows the path `1 → 178 → 233` and owner 250 | Busca |
 | 4 | `search curiosity fire` asks nodes 128 and 178 | Aplicação |
-| 5 | Node 128 is killed | Falha, marker 2 |
+| 5 | Node 128 is killed and turns red on the visualizer | Falha, marker 2 |
 | 6 | `FAIL` and `SUCC` on node 85; `PRED` and `REPL` on node 178 | Falha, markers 3, 4 and 5 |
 | 7 | The same search answers at once, from 178 and 191 | Falha, marker 6 |
 | 8 | `get` lists the replica set of `kw:curiosity`, now `{178, 191, 233}` | Falha, marker 5 |
@@ -21,8 +21,9 @@ can connect what is on the screen to what the talk has just explained.
 ## Commands
 
 ```sh
-# step 1
+# step 1; the visualizer runs in its own terminal, its page in a window beside this one
 python3 scripts/ring.py up 8
+python3 -m tools.viz            # then open http://127.0.0.1:8080/?key=kw:curiosity
 python3 -m chord.cli ring
 grep JOIN run/logs/node-7401.log
 
@@ -55,8 +56,9 @@ python3 scripts/ring.py down
 Step 3 needs the `--node` flag. The default bootstrap, port 7400, is node 250, so
 the path would not start at node 1 and would not match the slide.
 
-Steps 3, 5 and 6 already run: the ring, the fingers, the replication and the
+Steps 3, 5 and 6 already run in the terminal: the ring, the fingers, the replication and the
 crash repair are in (#5 to #8). Steps 1, 7 and 8 need `cli ring` and the
-per-replica `get` of #9, and steps 2, 4 and 7 the application of #10, so the
+per-replica `get` of #9, steps 2, 4 and 7 the application of #10, and steps 1
+and 5 the visualizer of #11, so the
 script has not been run end to end. #14 adds the expected output of each step,
 from the evidence of #12, and checks them on the machine that records the video.

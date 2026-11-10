@@ -828,7 +828,7 @@ kept in `run/ring.json`. `up` starts the first node, then the others one by one,
 each joining the first. `down` removes nothing else from `run/`, where the book
 of §13 lives.
 
-### 12.5 Visualizer (optional, PLAN.md #11)
+### 12.5 Visualizer (PLAN.md #11)
 
 ```
 python3 -m tools.viz [--node HOST:PORT] [--port 8080]
