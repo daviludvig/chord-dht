@@ -5,8 +5,8 @@ import time
 import traceback
 
 from chord.core import wire
-from chord.core.constants import (FIX_FINGER_INTERVAL, M, REPLICATE_INTERVAL, RING_SIZE, RPC_TIMEOUT,
-                                  STABILIZE_INTERVAL)
+from chord.core.constants import (CHECK_PRED_INTERVAL, FIX_FINGER_INTERVAL, M, REPLICATE_INTERVAL,
+                                  RING_SIZE, RPC_TIMEOUT, STABILIZE_INTERVAL)
 from chord.core.ids import in_open
 from chord.core.log import log
 from chord.core.noderef import NodeRef
@@ -28,7 +28,7 @@ class Node:
         self.me = me
         self.lock = threading.Lock()
         self.predecessor: NodeRef | None = None
-        self.successors: list[NodeRef] = [me]  # a list of one until the successor list lands
+        self.successors: list[NodeRef] = [me]
         self.fingers: list[NodeRef | None] = [None] * M
         self.next_finger = 0  # the finger fix_fingers refreshes next
         self.store = Store()
@@ -96,7 +96,30 @@ class Node:
             raise
 
     def on_call_failed(self, target: NodeRef) -> None:
-        """Hook: no-op until suspicion lands."""
+        """Suspect target: drop it from the successors, the fingers and the predecessor."""
+        with self.lock:
+            old_succ, old_pred = self.successors, self.predecessor
+            known = (target in old_succ or target in self.fingers
+                     or (old_pred is not None and old_pred.id == target.id))
+            if not known:
+                return  # already suspected: log FAIL once
+            self.fingers = [None if f is not None and f.id == target.id else f for f in self.fingers]
+            successors = [s for s in old_succ if s.id != target.id]
+            if not successors:  # the whole list is dead: fall back to a finger, or to being alone
+                successors = [next((f for f in self.fingers if f is not None), self.me)]
+            self.successors = successors
+            if old_pred is not None and old_pred.id == target.id:
+                self.predecessor = None
+        log(self.me.id, "FAIL", str(target.id))
+        changed = False
+        if [n.id for n in successors] != [n.id for n in old_succ]:
+            log(self.me.id, "SUCC", f"{_ids(old_succ)} -> {_ids(successors)}")
+            changed = True
+        if old_pred is not None and old_pred.id == target.id:
+            log(self.me.id, "PRED", f"{old_pred.id} -> null")
+            changed = True
+        if changed:
+            self.on_neighbors_changed()
 
     def on_neighbors_changed(self) -> None:
         self.soon(replication.push_primary)
@@ -153,6 +176,7 @@ class Node:
         self.every(STABILIZE_INTERVAL, maintenance.stabilize)
         self.every(REPLICATE_INTERVAL, replication.push_primary)
         self.every(FIX_FINGER_INTERVAL, maintenance.fix_fingers)
+        self.every(CHECK_PRED_INTERVAL, maintenance.check_predecessor)
         self._thread = threading.Thread(target=self._run, daemon=True, name="maintenance")
         self._thread.start()
 

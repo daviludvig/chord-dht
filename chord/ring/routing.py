@@ -39,8 +39,8 @@ def find_successor(node, key_id: int) -> tuple[list[NodeRef], list[int]]:
         calls += 1
         try:
             reply = node.call(x, {"op": "LOOKUP_STEP", "id": key_id})
-        except (CallFailed, RemoteError) as exc:  # no fallback yet: the lookup ends here
-            raise Unavailable(f"lookup of {key_id} failed at n{x.id}: {exc}") from exc
+        except (CallFailed, RemoteError):
+            continue  # x is suspected; fall back to the next option
         path.append(x.id)
         if reply["done"]:
             return [NodeRef.from_json(n) for n in reply["successors"]], path

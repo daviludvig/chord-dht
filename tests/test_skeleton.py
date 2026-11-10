@@ -8,7 +8,7 @@ import threading
 import time
 import unittest
 
-from chord.core.constants import DEFAULT_HOST, REPLICATION_FACTOR
+from chord.core.constants import DEFAULT_HOST, REPLICATION_FACTOR, SUCCESSOR_LIST_LEN
 from chord.core.ids import chord_hash
 from chord.core.wire import CallFailed, RemoteError, call
 from tests.cluster import REFERENCE_IDS, ROOT, Cluster, expected_owner, free_ports
@@ -26,7 +26,7 @@ class SharedRing(unittest.TestCase):
         print(f"\n  eight nodes settled {self.settled:.1f}s after the last join", file=sys.stderr)
         self.assertTrue(self.cluster.converged())
         for x in REFERENCE_IDS:
-            self.assertEqual(len(self.cluster.state(x)["successors"]), 1)
+            self.assertEqual(len(self.cluster.state(x)["successors"]), SUCCESSOR_LIST_LEN)
 
     def test_every_bootstrap_resolves_kw_curiosity_to_node_128(self):
         for via in REFERENCE_IDS:

@@ -176,30 +176,32 @@ class MemoryRingTest(unittest.TestCase):
         for node in ring.nodes.values():
             self.assertEqual(routing.find_successor(node, 105)[0][0].id, 128)
 
-    def test_with_successors_only_the_lookup_walks_the_ring(self):
+    def test_with_one_successor_the_lookup_walks_the_ring(self):
         ring = self.ring()
+        for node in ring.nodes.values():
+            node.successors = node.successors[:1]
         self.assertEqual(routing.find_successor(ring.nodes[1], 105)[1], [1, 41, 85])
         self.assertEqual(routing.find_successor(ring.nodes[1], 240)[1], [1, 41, 85, 128, 178, 191, 233])
 
-    def test_a_dead_node_on_the_path_ends_the_lookup_with_unavailable(self):
+    def test_a_lookup_whose_only_candidate_is_dead_fails_and_the_next_one_goes_through(self):
         ring = self.ring()
-        ring.crash(128)
+        ring.crash(128)  # from 85, the only node known before 150 is 128
         with self.assertRaises(routing.Unavailable):
             routing.find_successor(ring.nodes[85], 150)
-        reply = ring.nodes[85].handle({"op": "FIND_SUCCESSOR", "id": 150})
-        self.assertEqual(reply["error"], "UNAVAILABLE")
+        reply = ring.nodes[85].handle({"op": "FIND_SUCCESSOR", "id": 150})  # 128 is suspected now
+        self.assertEqual(reply["successors"][0]["id"], 178)
 
     def test_put_get_and_ownership(self):
         ring = self.ring()
         reply = ring.nodes[128].handle({"op": "PUT", "key": "kw:curiosity", "value": ["a"]})
-        self.assertEqual((reply["version"], reply["replicas"]), ([1, 128], 2))  # 128 and 178
+        self.assertEqual((reply["version"], reply["replicas"]), ([1, 128], 3))  # 128, 178 and 191
         got = ring.nodes[128].handle({"op": "GET", "key": "kw:curiosity"})
         self.assertEqual((got["found"], got["value"], got["owner"]), (True, ["a"], True))
         wrong = ring.nodes[178].handle({"op": "PUT", "key": "kw:curiosity", "value": 1})
         self.assertEqual((wrong["error"], wrong["predecessor"]["id"]), ("NOT_RESPONSIBLE", 128))
         copy = ring.nodes[178].handle({"op": "GET", "key": "kw:curiosity"})
         self.assertEqual((copy["found"], copy["owner"]), (True, False))
-        self.assertFalse(ring.nodes[191].handle({"op": "GET", "key": "kw:curiosity"})["found"])
+        self.assertFalse(ring.nodes[233].handle({"op": "GET", "key": "kw:curiosity"})["found"])
 
     def test_add_is_idempotent_and_versions_count_writes(self):
         node = self.ring().nodes[128]
@@ -242,7 +244,7 @@ class MemoryRingTest(unittest.TestCase):
 
     def test_state_reports_the_whole_state(self):
         reply = self.ring().nodes[128].handle({"op": "STATE"})
-        self.assertEqual((reply["predecessor"]["id"], [s["id"] for s in reply["successors"]]), (85, [178]))
+        self.assertEqual((reply["predecessor"]["id"], [s["id"] for s in reply["successors"]]), (85, [178, 191, 233]))
         self.assertEqual(len(reply["fingers"]), 8)
         self.assertNotIn("keys", reply)
 
@@ -272,11 +274,11 @@ class MemoryRingTest(unittest.TestCase):
             join(newcomer, ring.nodes[250].me.host, ring.nodes[250].me.port)
         self.assertEqual(caught.exception.status, 2)
 
-    def test_stabilize_survives_a_dead_successor(self):
+    def test_stabilize_skips_a_dead_successor(self):
         ring = self.ring()
         ring.crash(128)
-        ring.stabilize(3)  # no failure handling yet: it just tries again, and does not raise
-        self.assertEqual(ring.nodes[85].successors[0].id, 128)
+        ring.stabilize()
+        self.assertEqual([s.id for s in ring.nodes[85].successors], [178, 191, 233])
 
 
 if __name__ == "__main__":
