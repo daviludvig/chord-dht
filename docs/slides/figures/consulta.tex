@@ -1,14 +1,14 @@
-% A consulta à palavra de exemplo, os passos 5 e 6 do cenário: o nó 233 pede o dado ao
-% nó 128, o dono. Em cima da seta, o que a mensagem quer dizer; embaixo, o JSON que
+% A consulta à palavra de exemplo, os passos 5 e 6 do cenário: o cliente pede o dado ao
+% nó 128, o dono, e o mesmo às réplicas 178 e 191. Em cima da seta, o que a mensagem quer dizer; embaixo, o JSON que
 % passa na rede. Os ids dos parágrafos estão simplificados.
 \begin{tikzpicture}
   \tikzset{fala/.style={font=\footnotesize, above=1pt},
            json/.style={font=\scriptsize\ttfamily, below=1pt, text=black!70},
            ator/.style={draw, rounded corners=3pt, font=\footnotesize\bfseries, inner sep=5pt, minimum width=2.3cm}}
-  \node[ator] (a) at (0, 0) {Nó 233};
-  \node[ator, draw=chavecor, fill=chavecor!10] (b) at (11, 0) {Nó 128};
+  \node[ator] (a) at (0, 0) {Cliente};
+  \node[ator, draw=chavecor, fill=chavecor!10, align=center] (b) at (11, 0) {Nó 128\\[-1pt]{\scriptsize\normalfont e as réplicas 178, 191}};
   \draw[black!30, dashed] (a.south) -- (0, -3.2);
   \draw[black!30, dashed] (b.south) -- (11, -3.2);
   \draw[pedido, shorten >=0pt, shorten <=0pt] (0, -1.0) -- node[fala] {\passonovo{5} O que você tem sobre \textit{curiosity}?} node[json] {\{"op":"GET","key":"kw:curiosity"\}} (11, -1.0);
-  \draw[resposta, shorten >=0pt, shorten <=0pt, draw=recuperacor] (11, -2.3) -- node[fala] {\passonovo{6} A palavra está nestes parágrafos} node[json] {\{"ok":true,"found":true,"value":["p77","p80","p270",...],...\}} (0, -2.3);
+  \draw[resposta, shorten >=0pt, shorten <=0pt, draw=recuperacor] (11, -2.3) -- node[fala] {\passonovo{6} A palavra está nestes parágrafos} node[json] {\{"ok":true,"found":true,"value":["p77","p80",...],"version":[3,128],...\}} (0, -2.3);
 \end{tikzpicture}
