@@ -94,7 +94,7 @@ chord/
 ├── client.py
 └── cli.py
 app/         book, library
-tests/       cluster, oracle, test_*
+tests/       cluster, stub_node, test_*
 ```
 
 The modules of tracks A, B and C live under `chord/`. `core/` is the base that

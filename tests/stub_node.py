@@ -1,4 +1,4 @@
-""A stand-in for chord.node, so the launcher tests needs no ring.
+"""A stand-in for chord.node, so the launcher tests need no ring.
 
 It takes the node's flags, binds the port and answers PING as a node does;
 any other op gets UNKNOWN_OP. Run it through the launcher with
