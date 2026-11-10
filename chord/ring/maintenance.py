@@ -1,9 +1,10 @@
 """Create, join and stabilize. Receives the node as a parameter."""
 
-from chord.core.constants import CLIENT_TIMEOUT, M, PROTOCOL_VERSION
-from chord.core.ids import in_open
+from chord.core.constants import CLIENT_TIMEOUT, M, PROTOCOL_VERSION, RING_SIZE
+from chord.core.ids import in_half_open, in_open
 from chord.core.noderef import NodeRef
 from chord.core.wire import CallFailed, RemoteError
+from chord.ring import routing
 
 
 class JoinError(Exception):
@@ -53,3 +54,19 @@ def stabilize(node) -> None:
         node.call(s, {"op": "NOTIFY", "node": node.me.to_json()})
     except (CallFailed, RemoteError):
         return  # no failure handling yet: try again on the next tick
+
+
+def fix_fingers(node) -> None:
+    """One finger per tick, round robin."""
+    i = node.next_finger
+    node.next_finger = (i + 1) % M
+    start = (node.me.id + 2 ** i) % RING_SIZE
+    _, successors = node.snapshot()
+    if in_half_open(start, node.me.id, successors[0].id):
+        node.set_finger(i, successors[0])  # no call needed
+        return
+    try:
+        owners, _ = routing.find_successor(node, start)
+    except routing.Unavailable:
+        return  # keep the old entry
+    node.set_finger(i, owners[0])

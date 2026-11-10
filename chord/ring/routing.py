@@ -11,10 +11,10 @@ class Unavailable(Exception):
 
 
 def closest_preceding(node, key_id: int) -> list[NodeRef]:
-    """Known nodes strictly between this one and key_id, closest to key_id first.
-    Only successors are known for now, so the only candidate is the successor."""
-    _, successors = node.snapshot()
-    known = {n.id: n for n in successors if n.id != node.me.id}
+    """Known nodes strictly between this one and key_id, closest to key_id first."""
+    with node.lock:
+        known = [f for f in node.fingers if f is not None] + list(node.successors)
+    known = {n.id: n for n in known if n.id != node.me.id}
     candidates = [n for n in known.values() if in_open(n.id, node.me.id, key_id)]
     candidates.sort(key=lambda n: distance(n.id, key_id))
     return candidates

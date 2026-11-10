@@ -5,7 +5,8 @@ import time
 import traceback
 
 from chord.core import wire
-from chord.core.constants import M, REPLICATE_INTERVAL, RPC_TIMEOUT, STABILIZE_INTERVAL
+from chord.core.constants import (FIX_FINGER_INTERVAL, M, REPLICATE_INTERVAL, RING_SIZE, RPC_TIMEOUT,
+                                  STABILIZE_INTERVAL)
 from chord.core.ids import in_open
 from chord.core.log import log
 from chord.core.noderef import NodeRef
@@ -29,6 +30,7 @@ class Node:
         self.predecessor: NodeRef | None = None
         self.successors: list[NodeRef] = [me]  # a list of one until the successor list lands
         self.fingers: list[NodeRef | None] = [None] * M
+        self.next_finger = 0  # the finger fix_fingers refreshes next
         self.store = Store()
         self.verbose = verbose
         self._dispatch = dispatch
@@ -68,6 +70,14 @@ class Node:
             log(self.me.id, "PRED", f"{old.id if old else 'null'} -> {new.id if new else 'null'}")
             self.on_neighbors_changed()
         return True
+
+    def set_finger(self, i: int, ref: NodeRef) -> None:
+        with self.lock:
+            old = self.fingers[i]
+            self.fingers[i] = ref
+        if self.verbose and (old.id if old else None) != ref.id:
+            start = (self.me.id + 2 ** i) % RING_SIZE
+            log(self.me.id, "FINGER", f"{i} start {start}: {old.id if old else 'null'} -> {ref.id}")
 
     # -- outgoing calls: the one choke point ----------------------------
 
@@ -142,6 +152,7 @@ class Node:
             log(self.me.id, "JOIN", f"successor {successors[0].id}")
         self.every(STABILIZE_INTERVAL, maintenance.stabilize)
         self.every(REPLICATE_INTERVAL, replication.push_primary)
+        self.every(FIX_FINGER_INTERVAL, maintenance.fix_fingers)
         self._thread = threading.Thread(target=self._run, daemon=True, name="maintenance")
         self._thread.start()
 

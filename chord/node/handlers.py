@@ -72,6 +72,8 @@ def find_successor(node, request):
         successors, path = routing.find_successor(node, _ring_id(request))
     except routing.Unavailable as exc:
         return error("UNAVAILABLE", str(exc))
+    if node.verbose:
+        log(node.me.id, "LOOKUP", f"{request['id']} path {' -> '.join(map(str, path))} owner {successors[0].id}")
     return {"ok": True, "successors": [n.to_json() for n in successors], "path": path}
 
 
