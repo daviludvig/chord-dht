@@ -427,7 +427,10 @@ A node started with `--join HOST:PORT`:
 2. `FIND_SUCCESSOR(self.id)` at the bootstrap. If `successors[0].id == self.id`,
    the ring already has this id: exit with status 2 and say so. If the entry has
    this node's own address, it is the crashed process this one replaces, so say to
-   try again in a few seconds; otherwise say to use `--id`.
+   try again in a few seconds; otherwise say to use `--id`. Then `GET_NEIGHBORS`
+   at `successors[0]`: if its predecessor has this id, exit the same way. That
+   successor would take our `NOTIFY` for the one it already has, and never hand
+   our keys back (§8.8).
 3. `successors` = the whole list that `FIND_SUCCESSOR` returned, `predecessor =
    null`. Log `JOIN`.
 
@@ -439,8 +442,8 @@ to a single crash, so Zave [2017] keeps successor lists full from the start, and
 the lookup already returns the list.
 
 A process restarted on the same address gets the same id, because the id comes
-from the address. While the ring still points to the crashed process, step 2 sees
-that id and exits. Stabilize removes the dead entry within a few seconds (§7.3),
+from the address. While the ring still points to the crashed process, through a
+lookup or through its successor's predecessor, step 2 sees that id and exits. Stabilize removes the dead entry within a few seconds (§7.3),
 and then the same command joins. We do not retry by ourselves: it would add a loop
 to the start of every node for a case the operator sees at once.
 
@@ -785,7 +788,8 @@ python3 -m chord.node [--host 127.0.0.1] [--port 7400] [--join HOST:PORT] [--id 
 ```
 
 Without `--join` it creates a ring (§7.1). Exit status 2 on a usage error, an id
-collision or a version mismatch.
+collision, a ring that still lists this id (§7.2) or a version mismatch; 1 when the
+bootstrap or the successor does not answer, or the port is taken.
 
 ### 12.2 Client
 

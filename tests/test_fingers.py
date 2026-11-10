@@ -13,6 +13,12 @@ from chord.ring.maintenance import fix_fingers
 from tests.cluster import REFERENCE_IDS, Cluster, MemoryRing, expected_fingers, expected_owner
 
 
+def one_successor(ring):
+    """Each node forgets all but its first successor: the ring of the slide without fingers."""
+    for node in ring.nodes.values():
+        node.successors = node.successors[:1]
+
+
 def path_of(ring, start, key_id):
     successors, path = routing.find_successor(ring.nodes[start], key_id)
     return successors[0].id, path
@@ -64,8 +70,9 @@ class FingerTable(unittest.TestCase):
     def test_closest_preceding_draws_on_fingers_closest_first(self):
         self.ring.fix_fingers()
         candidates = [n.id for n in routing.closest_preceding(self.ring.nodes[1], 240)]
-        self.assertEqual(candidates, [178, 85, 41])
-        self.assertLessEqual(len(candidates), LOOKUP_CANDIDATES)
+        self.assertEqual(candidates, [178, 128, 85, 41])
+        step = routing.step(self.ring.nodes[1], 240)
+        self.assertEqual([c["id"] for c in step["candidates"]], candidates[:LOOKUP_CANDIDATES])
 
     def test_the_paths_on_the_slides(self):
         self.ring.fix_fingers()
@@ -74,6 +81,7 @@ class FingerTable(unittest.TestCase):
         self.assertEqual(path_of(self.ring, 1, chord_hash("kw:dead")), (250, [1, 178, 233]))
 
     def test_without_fingers_the_same_lookup_walks_the_ring(self):
+        one_successor(self.ring)
         self.assertEqual(path_of(self.ring, 1, chord_hash("kw:dead")),
                          (250, [1, 41, 85, 128, 178, 191, 233]))
 
@@ -89,7 +97,11 @@ class FingerTable(unittest.TestCase):
                 total += len(path)
             return total / len(queries)
 
+        lists = {x: node.successors for x, node in self.ring.nodes.items()}
+        one_successor(self.ring)
         without = mean_length()
+        for x, node in self.ring.nodes.items():
+            node.successors = lists[x]
         self.ring.fix_fingers()
         with_fingers = mean_length()
         print(f"mean path over 200 lookups: {without:.2f} without fingers, {with_fingers:.2f} with",

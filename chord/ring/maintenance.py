@@ -1,6 +1,6 @@
 """Create, join and stabilize. Receives the node as a parameter."""
 
-from chord.core.constants import CLIENT_TIMEOUT, M, PROTOCOL_VERSION, RING_SIZE
+from chord.core.constants import CLIENT_TIMEOUT, M, PROTOCOL_VERSION, RING_SIZE, SUCCESSOR_LIST_LEN
 from chord.core.ids import in_half_open, in_open
 from chord.core.noderef import NodeRef
 from chord.core.wire import CallFailed, RemoteError
@@ -11,6 +11,14 @@ class JoinError(Exception):
     def __init__(self, message: str, status: int):
         super().__init__(message)
         self.status = status
+
+
+def _refuse_my_id(node, holder: NodeRef) -> None:
+    """The ring already lists our id: the crashed process we replace, or another node."""
+    if (holder.host, holder.port) == (node.me.host, node.me.port):
+        raise JoinError(f"the ring still lists a node at {holder.host}:{holder.port}, the "
+                        "crashed process this one replaces; try again in a few seconds", 2)
+    raise JoinError(f"id {node.me.id} is taken by {holder.host}:{holder.port}; use --id", 2)
 
 
 def join(node, host: str, port: int) -> list[NodeRef]:
@@ -31,29 +39,53 @@ def join(node, host: str, port: int) -> list[NodeRef]:
         reply = node.call(boot, {"op": "FIND_SUCCESSOR", "id": node.me.id}, CLIENT_TIMEOUT)
     except (CallFailed, RemoteError) as exc:
         raise JoinError(f"the bootstrap could not find our successor: {exc}", 1)
-    owner = NodeRef.from_json(reply["successors"][0])
-    if owner.id == node.me.id:
-        if (owner.host, owner.port) == (node.me.host, node.me.port):
-            raise JoinError(f"the ring still lists a node at {owner.host}:{owner.port}, the "
-                            "crashed process this one replaces; try again in a few seconds", 2)
-        raise JoinError(f"id {node.me.id} is taken by {owner.host}:{owner.port}; use --id", 2)
-    return [owner]  # a successor list of one
+    successors = [NodeRef.from_json(n) for n in reply["successors"]]  # the whole list
+    if successors[0].id == node.me.id:
+        _refuse_my_id(node, successors[0])
+    # Our successor may still hold our id as its predecessor: it would never see us as new,
+    # and never hand our keys back.
+    try:
+        pred = node.call(successors[0], {"op": "GET_NEIGHBORS"})["predecessor"]
+    except (CallFailed, RemoteError) as exc:
+        raise JoinError(f"our successor n{successors[0].id} does not answer: {exc}", 1)
+    if pred is not None and pred["id"] == node.me.id:
+        _refuse_my_id(node, NodeRef.from_json(pred))
+    return successors
+
+
+def _successor_list(node, first: NodeRef, rest: list[dict]) -> list[NodeRef]:
+    """[first] + rest, cut before this node, without repeats, at most r entries."""
+    new: list[NodeRef] = []
+    for n in [first] + [NodeRef.from_json(d) for d in rest]:
+        if n.id == node.me.id:
+            break
+        if n not in new:
+            new.append(n)
+    return new[:SUCCESSOR_LIST_LEN] or [node.me]
 
 
 def stabilize(node) -> None:
     _, successors = node.snapshot()
-    s = successors[0]
+    for s in successors:  # the first one that answers; node.call suspects the others
+        try:
+            reply = node.call(s, {"op": "GET_NEIGHBORS"})
+            break
+        except (CallFailed, RemoteError):
+            continue
+    else:
+        return  # all dead: the suspicion already fell back to a finger or to self
+    pred = reply["predecessor"]
+    x = NodeRef.from_json(pred) if pred else None
+    if x is not None and in_open(x.id, node.me.id, s.id):
+        try:
+            s, reply = x, node.call(x, {"op": "GET_NEIGHBORS"})  # adopt it only if it answers
+        except (CallFailed, RemoteError):
+            pass
+    node.set_successors(_successor_list(node, s, reply["successors"]))
     try:
-        reply = node.call(s, {"op": "GET_NEIGHBORS"})
-        pred = reply["predecessor"]
-        x = NodeRef.from_json(pred) if pred else None
-        if x is not None and in_open(x.id, node.me.id, s.id):  # a node slipped in between: adopt it
-            node.call(x, {"op": "GET_NEIGHBORS"})  # only adopt it if it answers
-            s = x
-        node.set_successors([s])
         node.call(s, {"op": "NOTIFY", "node": node.me.to_json()})
     except (CallFailed, RemoteError):
-        return  # no failure handling yet: try again on the next tick
+        pass
 
 
 def fix_fingers(node) -> None:
@@ -70,3 +102,12 @@ def fix_fingers(node) -> None:
     except routing.Unavailable:
         return  # keep the old entry
     node.set_finger(i, owners[0])
+
+def check_predecessor(node) -> None:
+    pred, _ = node.snapshot()
+    if pred is None or pred.id == node.me.id:
+        return
+    try:
+        node.call(pred, {"op": "PING"})
+    except (CallFailed, RemoteError):
+        pass  # node.call suspected it, which clears the predecessor

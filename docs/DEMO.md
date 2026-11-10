@@ -55,6 +55,8 @@ python3 scripts/ring.py down
 Step 3 needs the `--node` flag. The default bootstrap, port 7400, is node 250, so
 the path would not start at node 1 and would not match the slide.
 
-The system does not exist yet, so these commands have not been run. #14 adds the
-expected output of each step, from the evidence of #12, and checks them on the
-machine that records the video.
+Steps 3, 5 and 6 already run: the ring, the fingers, the replication and the
+crash repair are in (#5 to #8). Steps 1, 7 and 8 need `cli ring` and the
+per-replica `get` of #9, and steps 2, 4 and 7 the application of #10, so the
+script has not been run end to end. #14 adds the expected output of each step,
+from the evidence of #12, and checks them on the machine that records the video.

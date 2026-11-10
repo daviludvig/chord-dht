@@ -139,7 +139,7 @@ the PR thread before changing anything else in it.
   §10.2 gets a test, and the terminal output of the crash test goes into the
   slides as the demo backup.
 - **#14 is recorded last.** The video shows the final behaviour, so it waits for
-  #8 and #10. Any later change to what the video shows means recording it again.
+  #6 to #10 and #12. Any later change to what the video shows means recording it again.
 
 Everyone answers questions about the whole system, not only the part they
 wrote. Budget time before the rehearsal for each person to read the modules they
@@ -296,8 +296,9 @@ this list into a drill.
     and the store is keyed by the full string (§8.1).
 14. **What happens if a crashed node restarts?** It uses the same port thanks to
     `allow_reuse_address`, so it gets the same id, but it starts empty. If the ring
-    has not noticed the crash yet, it exits and says to try again; after that it
-    joins, and the handoff gives it its keys back (PROTOCOL §7.2, §8.9).
+    has not noticed the crash yet — a lookup or its successor still lists the id —
+    it exits and says to try again; after that it joins, and the handoff gives it
+    its keys back (PROTOCOL §7.2, §8.9).
 15. **Why is `check_predecessor` needed?** `NOTIFY` only accepts a closer
     predecessor. After 128 crashes, 85 is not in `(128, 178)`, so without clearing
     the dead pointer node 178 would never accept 85 and never own the range (§7.5).

@@ -9,12 +9,12 @@ import time
 from pathlib import Path
 
 from chord.client import Client
-from chord.core.constants import CLIENT_TIMEOUT, DEFAULT_HOST, M, RING_SIZE
+from chord.core.constants import CLIENT_TIMEOUT, DEFAULT_HOST, M, RING_SIZE, SUCCESSOR_LIST_LEN
 from chord.core.noderef import NodeRef
 from chord.core.wire import CallFailed, RemoteError, call
 from chord.node.handlers import dispatch
 from chord.node.state import Node
-from chord.ring.maintenance import fix_fingers, join, stabilize
+from chord.ring.maintenance import check_predecessor, fix_fingers, join, stabilize
 
 ROOT = Path(__file__).resolve().parent.parent
 REFERENCE_IDS = [250, 178, 1, 233, 128, 191, 41, 85]  # ports 7400 .. 7407 of the reference ring
@@ -35,6 +35,13 @@ def expected_predecessor(ids):
 def expected_owner(ids, key_id):
     ring = sorted(ids)
     return next((x for x in ring if x >= key_id), ring[0])
+
+
+def expected_successor_list(ids, r=SUCCESSOR_LIST_LEN):
+    """{id: the next r ids clockwise, never the id itself; [id] when it is alone}"""
+    ring = sorted(ids)
+    n = len(ring)
+    return {x: [ring[(i + k) % n] for k in range(1, min(r, n - 1) + 1)] or [x] for i, x in enumerate(ring)}
 
 
 def expected_fingers(ids):
@@ -69,6 +76,19 @@ class MemoryRing:
         self.nodes[node_id] = node
         self.by_addr[(me.host, me.port)] = node
         return node
+
+    def tick(self, rounds=1):
+        """What every node's maintenance thread does in one round: check the predecessor,
+        stabilize, then the work they scheduled."""
+        for _ in range(rounds):
+            for node in list(self.nodes.values()):
+                check_predecessor(node)
+                stabilize(node)
+            self.run_pending()
+
+    def successor_lists(self):
+        """{id: [successor ids]}"""
+        return {x: [s.id for s in node.snapshot()[1]] for x, node in self.nodes.items()}
 
     def fix_fingers(self, rounds=1):
         """Each round refreshes every finger of every node once."""
@@ -195,8 +215,8 @@ class Cluster:
         return "".join(f"\n--- {p.name}\n{p.read_text()[-1500:]}"
                        for p in sorted(Path(self.dir.name).glob("*.log")))
 
-    def state(self, node_id):
-        return call(DEFAULT_HOST, self.ports[node_id], {"op": "STATE"}, CLIENT_TIMEOUT)
+    def state(self, node_id, keys=False):
+        return call(DEFAULT_HOST, self.ports[node_id], {"op": "STATE", "keys": keys}, CLIENT_TIMEOUT)
 
     def links(self, ids=None):
         out = {}
@@ -207,16 +227,16 @@ class Cluster:
         return out
 
     def converged(self, ids=None):
+        """Every predecessor and every successor list is the oracle's."""
         ids = ids or self.ids
-        if len(ids) == 1:
-            want = {ids[0]: (ids[0], ids[0])}
-        else:
-            pred, succ = expected_predecessor(ids), expected_successor(ids)
-            want = {x: (pred[x], succ[x]) for x in ids}
+        pred = {ids[0]: ids[0]} if len(ids) == 1 else expected_predecessor(ids)
+        lists = expected_successor_list(ids)
         try:
-            return self.links(ids) == want
+            states = {x: self.state(x) for x in ids}
         except (CallFailed, RemoteError):
             return False
+        return all((st["predecessor"] or {}).get("id") == pred[x]
+                   and [s["id"] for s in st["successors"]] == lists[x] for x, st in states.items())
 
     def wait_converged(self, timeout, ids=None):
         """Seconds until the ring matches the oracle; fails the test after `timeout`."""
