@@ -9,12 +9,12 @@ import time
 from pathlib import Path
 
 from chord.client import Client
-from chord.core.constants import CLIENT_TIMEOUT, DEFAULT_HOST
+from chord.core.constants import CLIENT_TIMEOUT, DEFAULT_HOST, M, RING_SIZE
 from chord.core.noderef import NodeRef
 from chord.core.wire import CallFailed, RemoteError, call
 from chord.node.handlers import dispatch
 from chord.node.state import Node
-from chord.ring.maintenance import join, stabilize
+from chord.ring.maintenance import fix_fingers, join, stabilize
 
 ROOT = Path(__file__).resolve().parent.parent
 REFERENCE_IDS = [250, 178, 1, 233, 128, 191, 41, 85]  # ports 7400 .. 7407 of the reference ring
@@ -35,6 +35,11 @@ def expected_predecessor(ids):
 def expected_owner(ids, key_id):
     ring = sorted(ids)
     return next((x for x in ring if x >= key_id), ring[0])
+
+
+def expected_fingers(ids):
+    """{id: [successor(id + 2**i) for i in 0 .. M-1]}"""
+    return {x: [expected_owner(ids, (x + 2 ** i) % RING_SIZE) for i in range(M)] for x in ids}
 
 
 # -- in-memory network -------------------------------------------------
@@ -64,6 +69,16 @@ class MemoryRing:
         self.nodes[node_id] = node
         self.by_addr[(me.host, me.port)] = node
         return node
+
+    def fix_fingers(self, rounds=1):
+        """Each round refreshes every finger of every node once."""
+        for _ in range(rounds * M):
+            for node in list(self.nodes.values()):
+                fix_fingers(node)
+
+    def fingers(self):
+        """{id: [finger ids]}"""
+        return {x: [f.id if f else None for f in node.fingers] for x, node in self.nodes.items()}
 
     def run_pending(self):
         """What each maintenance thread would run at its next tick."""

@@ -5,7 +5,7 @@ import json
 import sys
 
 from chord.client import Client
-from chord.core.constants import DEFAULT_HOST, DEFAULT_PORT
+from chord.core.constants import DEFAULT_HOST, DEFAULT_PORT, RING_SIZE
 from chord.core.ids import chord_hash
 from chord.core.wire import CallFailed, RemoteError
 
@@ -55,6 +55,9 @@ def _cmd_state(client, args) -> int:
     reply = client.state(host, port, keys=args.keys)
     reply.pop("ok")
     print(json.dumps(reply))
+    me = reply["node"]["id"]
+    fingers = [f"{(me + 2 ** i) % RING_SIZE}->{f['id'] if f else '-'}" for i, f in enumerate(reply["fingers"])]
+    print("fingers (start->node): " + "  ".join(fingers), file=sys.stderr)
     return 0
 
 
