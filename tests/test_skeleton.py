@@ -8,7 +8,7 @@ import threading
 import time
 import unittest
 
-from chord.core.constants import DEFAULT_HOST
+from chord.core.constants import DEFAULT_HOST, REPLICATION_FACTOR
 from chord.core.ids import chord_hash
 from chord.core.wire import CallFailed, RemoteError, call
 from tests.cluster import REFERENCE_IDS, ROOT, Cluster, expected_owner, free_ports
@@ -95,8 +95,13 @@ class HundredKeys(unittest.TestCase):
         rng = random.Random(5)
         keys = {f"key-{rng.getrandbits(32):08x}": rng.getrandbits(16) for _ in range(100)}
         writer, reader = cluster.client(REFERENCE_IDS[0]), cluster.client(REFERENCE_IDS[3])
+        replica_set = {}  # owner id -> the ids that hold its copies
+        for x in REFERENCE_IDS:
+            successors = [s["id"] for s in cluster.state(x)["successors"]]
+            replica_set[x] = [s for s in successors[:REPLICATION_FACTOR - 1] if s != x]
         for key, value in keys.items():
-            self.assertEqual(writer.put(key, value)["replicas"], 1)
+            owner = expected_owner(REFERENCE_IDS, chord_hash(key))
+            self.assertEqual(writer.put(key, value)["replicas"], 1 + len(replica_set[owner]))
         for key, value in keys.items():
             got = reader.get(key)
             self.assertTrue(got["found"], key)
@@ -104,13 +109,18 @@ class HundredKeys(unittest.TestCase):
             self.assertEqual(got["node"]["id"], expected_owner(REFERENCE_IDS, chord_hash(key)))
             self.assertTrue(got["owner"])
 
-        # STATE on every node: its primary count is exactly the keys the oracle gives it
-        expected = {x: 0 for x in REFERENCE_IDS}
+        # STATE on every node: its primary count is exactly the keys the oracle gives it,
+        # and its replica count the keys of the owners whose replica set it is in
+        primary = {x: 0 for x in REFERENCE_IDS}
+        replica = {x: 0 for x in REFERENCE_IDS}
         for key in keys:
-            expected[expected_owner(REFERENCE_IDS, chord_hash(key))] += 1
-        self.assertEqual(sum(expected.values()), 100)
+            owner = expected_owner(REFERENCE_IDS, chord_hash(key))
+            primary[owner] += 1
+            for x in replica_set[owner]:
+                replica[x] += 1
+        self.assertEqual(sum(primary.values()), 100)
         for x in REFERENCE_IDS:
-            self.assertEqual(cluster.state(x)["items"], {"primary": expected[x], "replica": 0}, x)
+            self.assertEqual(cluster.state(x)["items"], {"primary": primary[x], "replica": replica[x]}, x)
 
 
 class Kill(unittest.TestCase):

@@ -5,10 +5,11 @@ import time
 import traceback
 
 from chord.core import wire
-from chord.core.constants import M, RPC_TIMEOUT, STABILIZE_INTERVAL
+from chord.core.constants import M, REPLICATE_INTERVAL, RPC_TIMEOUT, STABILIZE_INTERVAL
 from chord.core.ids import in_open
 from chord.core.log import log
 from chord.core.noderef import NodeRef
+from chord.data import replication
 from chord.data.storage import Store
 from chord.ring import maintenance
 
@@ -33,6 +34,8 @@ class Node:
         self._dispatch = dispatch
         self._remote_call = remote_call  # tests replace it with an in-memory network
         self._tasks: list[list] = []     # [interval, fn, due]
+        self._pending: list[tuple] = []  # (fn, args) to run once, at the next tick
+        self._pending_lock = threading.Lock()
         self._stop = threading.Event()
         self._server = None
         self._thread = None
@@ -86,7 +89,7 @@ class Node:
         """Hook: no-op until suspicion lands."""
 
     def on_neighbors_changed(self) -> None:
-        """Hook: no-op until replication lands."""
+        self.soon(replication.push_primary)
 
     def handle(self, request: dict) -> dict:
         return self._dispatch(self, request)
@@ -97,12 +100,28 @@ class Node:
         """Run fn(node) every `interval` seconds on the maintenance thread."""
         self._tasks.append([interval, fn, time.monotonic() + interval])
 
+    def soon(self, fn, *args) -> None:
+        """Run fn(node, *args) once on the maintenance thread, at its next tick."""
+        with self._pending_lock:
+            if (fn, args) not in self._pending:
+                self._pending.append((fn, args))
+
+    def run_pending(self) -> None:
+        with self._pending_lock:
+            pending, self._pending = self._pending, []
+        for fn, args in pending:
+            try:
+                fn(self, *args)
+            except Exception:
+                traceback.print_exc()
+
     def _run(self) -> None:
         while not self._stop.is_set():
             tasks = list(self._tasks)
             wait = max(0.0, min(t[2] for t in tasks) - time.monotonic()) if tasks else 0.5
             if self._stop.wait(wait):
                 return
+            self.run_pending()
             now = time.monotonic()
             for task in tasks:
                 if task[2] <= now:
@@ -122,6 +141,7 @@ class Node:
             self.set_successors(successors, quiet=True)
             log(self.me.id, "JOIN", f"successor {successors[0].id}")
         self.every(STABILIZE_INTERVAL, maintenance.stabilize)
+        self.every(REPLICATE_INTERVAL, replication.push_primary)
         self._thread = threading.Thread(target=self._run, daemon=True, name="maintenance")
         self._thread.start()
 

@@ -37,5 +37,5 @@ class Client:
         """Asks the owner only."""
         return self._at_owner(key, {"op": "GET", "key": key})
 
-    def state(self, host: str, port: int) -> dict:
-        return call(host, port, {"op": "STATE"}, CLIENT_TIMEOUT)
+    def state(self, host: str, port: int, keys: bool = False) -> dict:
+        return call(host, port, {"op": "STATE", "keys": keys}, CLIENT_TIMEOUT)
