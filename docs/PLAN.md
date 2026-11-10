@@ -41,7 +41,7 @@ that names absent from the delivered artifacts are not graded.
 | M0 — Foundation       | #1–#4     | Ids and intervals, wire layer, local store, ring launcher. |
 | M1 — Walking skeleton | #5        | A ring of eight nodes, built by joins, answers `put`/`get` end to end. Everything after it widens it. |
 | M2 — Chord            | #6–#9     | `O(log N)` lookups, crash tolerance, replication on `R` nodes, a replica-aware client. |
-| M3 — Application      | #10, #11  | The distributed index of a book; optionally the ring visualizer. |
+| M3 — Application      | #10, #11  | The distributed index of a book, and the ring visualizer the video shows. |
 | M4 — Delivery         | #12–#15   | Evidence, slides, the recorded demo, README and the zip.       |
 
 ## Dependency graph
@@ -60,7 +60,7 @@ that names absent from the delivered artifacts are not graded.
  ┌──────┼──────────────┬───────────────┬──────────────┐
  #6 fingers            #8 replication  #9 client      #10 application
  │                     │               │              │
- #7 crash tolerance    │               │              #11 visualizer (optional)
+ #7 crash tolerance    │               #11 visualizer │
  └──────┬──────────────┴───────────────┴──────────────┘
         #12 integration tests and evidence
         │
@@ -133,13 +133,14 @@ the PR thread before changing anything else in it.
   (PROTOCOL §9), because the demo prints it.
 - **#10 does not wait for M2.** The application only needs `put`, `add` and
   `get`, which exist after #5. It runs against an unreplicated ring first and
-  gains fault tolerance for free when #8 merges. It is the schedule's slack,
-  together with #11.
+  gains fault tolerance for free when #8 merges. It is the schedule's slack.
+- **#11 waits for #9.** The visualizer walks the ring with the method of
+  `Client` that `cli ring` uses, and the video shows it beside the terminal.
 - **#12 is where the guarantees become evidence.** Each guarantee in PROTOCOL
   §10.2 gets a test, and the terminal output of the crash test goes into the
   slides as the demo backup.
 - **#14 is recorded last.** The video shows the final behaviour, so it waits for
-  #6 to #10 and #12. Any later change to what the video shows means recording it again.
+  #6 to #12. Any later change to what the video shows means recording it again.
 
 Everyone answers questions about the whole system, not only the part they
 wrote. Budget time before the rehearsal for each person to read the modules they
