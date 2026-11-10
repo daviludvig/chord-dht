@@ -758,7 +758,7 @@ HH:MM:SS.mmm n<id> <EVENT> <details>
 | `PRED`    | Predecessor changed; old → new id or `null`.           |
 | `FAIL`    | A node was suspected (§7.7).                           |
 | `PUT`/`ADD` | Owner wrote a key; version and replica count.        |
-| `REPL`    | A push or handoff was sent; item count and targets.    |
+| `REPL`    | A push changed at least one replica; item count, targets. |
 | `HANDOFF` | Items sent to a new predecessor (§8.8).                |
 | `FINGER`  | A finger changed. Only with `--verbose`.               |
 | `LOOKUP`  | A lookup finished; id and path. Only with `--verbose`. |

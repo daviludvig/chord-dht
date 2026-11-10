@@ -52,7 +52,7 @@ def _cmd_get(client, args) -> int:
 
 def _cmd_state(client, args) -> int:
     host, port = args.node[0]
-    reply = client.state(host, port)
+    reply = client.state(host, port, keys=args.keys)
     reply.pop("ok")
     print(json.dumps(reply))
     return 0
@@ -69,7 +69,7 @@ def main(argv=None) -> int:
         p.add_argument("key")
         p.add_argument("value")
     sub.add_parser("get").add_argument("key")
-    sub.add_parser("state")
+    sub.add_parser("state").add_argument("--keys", action="store_true")
     args = parser.parse_args(argv)
     args.node = args.node or [(DEFAULT_HOST, DEFAULT_PORT)]
     client = Client(args.node)

@@ -192,12 +192,14 @@ class MemoryRingTest(unittest.TestCase):
     def test_put_get_and_ownership(self):
         ring = self.ring()
         reply = ring.nodes[128].handle({"op": "PUT", "key": "kw:curiosity", "value": ["a"]})
-        self.assertEqual((reply["version"], reply["replicas"]), ([1, 128], 1))
+        self.assertEqual((reply["version"], reply["replicas"]), ([1, 128], 2))  # 128 and 178
         got = ring.nodes[128].handle({"op": "GET", "key": "kw:curiosity"})
         self.assertEqual((got["found"], got["value"], got["owner"]), (True, ["a"], True))
         wrong = ring.nodes[178].handle({"op": "PUT", "key": "kw:curiosity", "value": 1})
         self.assertEqual((wrong["error"], wrong["predecessor"]["id"]), ("NOT_RESPONSIBLE", 128))
-        self.assertFalse(ring.nodes[178].handle({"op": "GET", "key": "kw:curiosity"})["found"])
+        copy = ring.nodes[178].handle({"op": "GET", "key": "kw:curiosity"})
+        self.assertEqual((copy["found"], copy["owner"]), (True, False))
+        self.assertFalse(ring.nodes[191].handle({"op": "GET", "key": "kw:curiosity"})["found"])
 
     def test_add_is_idempotent_and_versions_count_writes(self):
         node = self.ring().nodes[128]

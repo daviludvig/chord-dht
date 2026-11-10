@@ -5,6 +5,7 @@ from chord.core.ids import chord_hash, in_half_open
 from chord.core.log import log
 from chord.core.noderef import NodeRef
 from chord.core.wire import error
+from chord.data import replication
 from chord.data.storage import Item, TooLarge, TypeMismatch
 from chord.ring import routing
 
@@ -56,7 +57,10 @@ def notify(node, request):
         p = NodeRef.from_json(request.get("node"))
     except ValueError as exc:
         raise BadRequest(str(exc))
-    return {"ok": True, "accepted": node.set_predecessor(p, if_closer=True)}
+    accepted = node.set_predecessor(p, if_closer=True)
+    if accepted:
+        node.soon(replication.handoff, p)
+    return {"ok": True, "accepted": accepted}
 
 
 def lookup_step(node, request):
@@ -82,8 +86,9 @@ def put(node, request):
         item = node.store.write_put(key, request["value"], node.me.id)
     except TooLarge as exc:
         return error("TOO_LARGE", str(exc))
-    log(node.me.id, "PUT", f"{key} v{list(item.version)} replicas=1")
-    return {"ok": True, "version": list(item.version), "replicas": 1}
+    replicas = 1 + replication.replicate_item(node, item)
+    log(node.me.id, "PUT", f"{key} v{list(item.version)} replicas={replicas}")
+    return {"ok": True, "version": list(item.version), "replicas": replicas}
 
 
 def add(node, request):
@@ -99,9 +104,10 @@ def add(node, request):
         return error("TYPE_MISMATCH", str(exc))
     except TooLarge as exc:
         return error("TOO_LARGE", str(exc))
+    replicas = 1 + replication.replicate_item(node, item)
     if added:
-        log(node.me.id, "ADD", f"{key} v{list(item.version)} replicas=1")
-    return {"ok": True, "version": list(item.version), "replicas": 1, "added": added}
+        log(node.me.id, "ADD", f"{key} v{list(item.version)} replicas={replicas}")
+    return {"ok": True, "version": list(item.version), "replicas": replicas, "added": added}
 
 
 def get(node, request):
@@ -128,13 +134,18 @@ def replicate(node, request):
 def state(node, request):
     with node.lock:
         pred, successors, fingers = node.predecessor, list(node.successors), list(node.fingers)
-    primary, replica = node.store.counts(
-        lambda k: pred is None or in_half_open(k, pred.id, node.me.id))
-    return {"ok": True, "node": node.me.to_json(),
-            "predecessor": pred.to_json() if pred else None,
-            "successors": [n.to_json() for n in successors],
-            "fingers": [f.to_json() if f else None for f in fingers],
-            "items": {"primary": primary, "replica": replica}}
+    is_primary = lambda k: pred is None or in_half_open(k, pred.id, node.me.id)
+    primary, replica = node.store.counts(is_primary)
+    reply = {"ok": True, "node": node.me.to_json(),
+             "predecessor": pred.to_json() if pred else None,
+             "successors": [n.to_json() for n in successors],
+             "fingers": [f.to_json() if f else None for f in fingers],
+             "items": {"primary": primary, "replica": replica}}
+    if request.get("keys") is True:
+        items = sorted(node.store.items_where(lambda k: True), key=lambda i: chord_hash(i.key))
+        reply["keys"] = [{"key": i.key, "id": chord_hash(i.key), "version": list(i.version),
+                          "primary": is_primary(chord_hash(i.key))} for i in items]
+    return reply
 
 
 HANDLERS = {

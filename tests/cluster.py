@@ -55,6 +55,21 @@ class MemoryRing:
                 first = self.nodes[ids[0]].me
                 node.set_successors(join(node, first.host, first.port), quiet=True)
 
+    def add(self, node_id):
+        """A node joins through the first node of the ring."""
+        me = NodeRef(node_id, DEFAULT_HOST, 9000 + len(self.by_addr) + 100)
+        node = Node(me, dispatch, remote_call=self.call)
+        first = next(iter(self.nodes.values())).me
+        node.set_successors(join(node, first.host, first.port), quiet=True)
+        self.nodes[node_id] = node
+        self.by_addr[(me.host, me.port)] = node
+        return node
+
+    def run_pending(self):
+        """What each maintenance thread would run at its next tick."""
+        for node in list(self.nodes.values()):
+            node.run_pending()
+
     def call(self, host, port, request, timeout):
         node = self.by_addr.get((host, port))
         if node is None:
