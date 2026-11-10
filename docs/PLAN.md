@@ -67,7 +67,7 @@ that names absent from the delivered artifacts are not graded.
         #14 demo recording ── #15 README and zip
 
 #13 slides runs alongside everything: theory frames from day one,
-    demo frames once #10 and #12 have output to show.
+    demo frames once #10 and #11 have output to show.
 ```
 
 ## Tracks
@@ -137,8 +137,9 @@ the PR thread before changing anything else in it.
 - **#11 waits for #9.** The visualizer walks the ring with the method of
   `Client` that `cli ring` uses, and the video shows it beside the terminal.
 - **#12 is where the guarantees become evidence.** Each guarantee in PROTOCOL
-  §10.2 gets a test, and the terminal output of the crash test goes into the
-  slides as the demo backup.
+  §10.2 gets a test, and the terminal output of the crash test is kept as text:
+  the video is checked against it, and the speaker narrates it if the video
+  does not play.
 - **#14 is recorded last.** The video shows the final behaviour, so it waits for
   #6 to #12. Any later change to what the video shows means recording it again.
 
@@ -175,9 +176,10 @@ the slides are the ids on the screen. It shows real processes and a real `kill`,
 in one terminal session; the only cut is the wait while the book is indexed. The
 video stays out of the repository: keep it on the presenting laptop, with a copy
 on another member's.
-Have the backup slide with the output of #12 ready in case the video does not
-play, and the ring ready to run on the same laptop, because the questions may
-ask for something the video does not show.
+If the video does not play, the backup slide shows the visualizer before and
+after the crash (#11) and the speaker narrates the output recorded in #12. Keep
+the ring ready to run on the same laptop, because the questions may ask for
+something the video does not show.
 
 The demo indexes *Frankenstein* (PROTOCOL §13), which is public domain and plain
 text. The application indexes it by paragraph, so a search prints passages of
@@ -324,6 +326,6 @@ this list into a drill.
 - `docs/slides/slides.pdf` is committed so the deck can be read on GitHub.
   Rebuild it in the same commit as any change to the slide sources; on a merge
   conflict in the PDF, rebuild it instead of picking a side.
-- Capture terminal output while running the acceptance tests of #7, #8 and #12.
-  That output is the slides' evidence and cannot be reconstructed convincingly
-  afterwards.
+- Capture terminal output while running acceptance tests and paste it into the
+  PR. That output is the demo's evidence and cannot be reconstructed
+  convincingly afterwards.
