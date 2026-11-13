@@ -1,4 +1,4 @@
-"""python3 -m chord.cli [--node HOST:PORT] lookup|put|add|get|state"""
+"""python3 -m chord.cli [--node HOST:PORT] [--verbose] lookup|put|add|get|ring|state"""
 
 import argparse
 import json
@@ -24,6 +24,14 @@ def _json_or_text(text: str):
         return text
 
 
+def _version(version) -> str:
+    return f"v[{version[0]},{version[1]}]"
+
+
+def _ids(nodes) -> str:
+    return " ".join(str(n["id"]) for n in nodes) or "-"
+
+
 def _cmd_lookup(client, args) -> int:
     successors, path = client.lookup(args.key)
     owner = successors[0]
@@ -41,23 +49,60 @@ def _cmd_write(client, args) -> int:
 
 def _cmd_get(client, args) -> int:
     reply = client.get(args.key)
-    node = reply["node"]
+    path = " -> ".join(str(i) for i in reply["path"])
+    print(f"{reply['key']} (id {reply['id']}) -> owner {reply['owner_id']}   path {path}")
+    for answer in reply["answers"]:
+        row = f"  {answer['node']['id']:>3}  "
+        if answer["status"] == "found":
+            row += _version(answer["version"])
+        else:
+            row += answer["status"]
+        if answer["owner"]:
+            row += "  owner"
+        print(row.rstrip())
     if not reply["found"]:
-        print(f"not found (asked n{node['id']})")
+        print("not found")
         return 1
     print(json.dumps(reply["value"], ensure_ascii=False))
-    print(f"version={reply['version']} from n{node['id']}", file=sys.stderr)
     return 0
+
+
+def _cmd_ring(client, args) -> int:
+    host, port = args.node[0]
+    walk = client.ring(host, port)
+    nodes = walk["nodes"]
+    if walk["complete"]:  # a closed ring reads best from its lowest id
+        low = min(range(len(nodes)), key=lambda i: nodes[i]["node"]["id"])
+        nodes = nodes[low:] + nodes[:low]
+    print(f"{'id':>3}  {'address':<21} {'pred':>4}  {'successors':<14} {'primary':>7} {'replica':>7}")
+    for st in nodes:
+        me, pred = st["node"], st["predecessor"]
+        print(f"{me['id']:>3}  {me['host'] + ':' + str(me['port']):<21} "
+              f"{pred['id'] if pred else '-':>4}  {_ids(st['successors']):<14} "
+              f"{st['items']['primary']:>7} {st['items']['replica']:>7}")
+    if walk["complete"]:
+        print(f"{len(nodes)} nodes, back at n{walk['nodes'][0]['node']['id']}")
+        return 0
+    print(f"stopped after {len(nodes)} nodes: {walk['stopped']}", file=sys.stderr)
+    return 1
 
 
 def _cmd_state(client, args) -> int:
     host, port = args.node[0]
     reply = client.state(host, port, keys=args.keys)
-    reply.pop("ok")
-    print(json.dumps(reply))
-    me = reply["node"]["id"]
-    fingers = [f"{(me + 2 ** i) % RING_SIZE}->{f['id'] if f else '-'}" for i, f in enumerate(reply["fingers"])]
-    print("fingers (start->node): " + "  ".join(fingers), file=sys.stderr)
+    me, pred = reply["node"], reply["predecessor"]
+    print(f"node         {me['id']}  {me['host']}:{me['port']}")
+    print(f"predecessor  {pred['id'] if pred else '-'}")
+    print(f"successors   {_ids(reply['successors'])}")
+    print(f"items        {reply['items']['primary']} primary, {reply['items']['replica']} replica")
+    fingers = [f"{(me['id'] + 2 ** i) % RING_SIZE}->{f['id'] if f else '-'}"
+               for i, f in enumerate(reply["fingers"])]
+    print("fingers      (start->node) " + "  ".join(fingers))
+    if args.keys:
+        print(f"keys         {len(reply['keys'])}")
+        for k in reply["keys"]:
+            role = "primary" if k["primary"] else "replica"
+            print(f"  {k['id']:>3}  {_version(k['version']):<10} {role:<8} {k['key']}")
     return 0
 
 
@@ -65,6 +110,7 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser(prog="chord.cli")
     parser.add_argument("--node", type=_address, action="append",
                         help=f"bootstrap HOST:PORT, repeatable (default {DEFAULT_HOST}:{DEFAULT_PORT})")
+    parser.add_argument("--verbose", action="store_true", help="print each retry and why, on stderr")
     sub = parser.add_subparsers(dest="cmd", required=True)
     sub.add_parser("lookup").add_argument("key")
     for name in ("put", "add"):
@@ -72,13 +118,14 @@ def main(argv=None) -> int:
         p.add_argument("key")
         p.add_argument("value")
     sub.add_parser("get").add_argument("key")
+    sub.add_parser("ring")
     sub.add_parser("state").add_argument("--keys", action="store_true")
     args = parser.parse_args(argv)
     args.node = args.node or [(DEFAULT_HOST, DEFAULT_PORT)]
-    client = Client(args.node)
+    client = Client(args.node, verbose=args.verbose)
 
     commands = {"lookup": _cmd_lookup, "put": _cmd_write, "add": _cmd_write,
-                "get": _cmd_get, "state": _cmd_state}
+                "get": _cmd_get, "ring": _cmd_ring, "state": _cmd_state}
     try:
         return commands[args.cmd](client, args)
     except RemoteError as exc:
