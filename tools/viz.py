@@ -176,7 +176,7 @@ text { font-family:system-ui, sans-serif; }
 <header><h1>Chord ring</h1>
 <form id="f"><label for="k">key</label><input id="k" placeholder="kw:curiosity" autocomplete="off"><button>mark</button></form></header>
 <div id="status"></div>
-<svg id="svg" viewBox="-130 0 1060 720" role="img" aria-label="The Chord ring"></svg>
+<svg id="svg" viewBox="-130 0 1060 780" role="img" aria-label="The Chord ring"></svg>
 <div class="legend">
 <span><i style="background:#fff"></i>live node</span>
 <span><i style="border-color:var(--red);background:#fde6ee"></i>crashed (does not answer)</span>
@@ -184,7 +184,7 @@ text { font-family:system-ui, sans-serif; }
 <span>&rarr; successor, as the node sees it</span>
 </div>
 <script>
-const NS = "http://www.w3.org/2000/svg", CX = 400, CY = 360, R = 240, NR = 19;
+const NS = "http://www.w3.org/2000/svg", CX = 400, CY = 360, R = 240, NR = 19, LABEL_H = 32;
 const BLUE = "#1F5FAD", RED = "#BF0040", GREEN = "#006600", GREY = "#9a9a9a";
 const svg = document.getElementById("svg"), statusEl = document.getElementById("status");
 const input = document.getElementById("k");
@@ -226,8 +226,16 @@ function draw(d) {
     s += `<path d="M${f(kx)},${f(ky - 8)} l8,8 l-8,8 l-8,-8 z" fill="${BLUE}"/>
       <text x="${f(tx)}" y="${f(ty + 4)}" text-anchor="${side(a)}" font-size="13" fill="${BLUE}">${esc(d.key.name)} = ${d.key.id}</text>`;
   }
+  // A node too close to one already placed goes on an inner track, so no circle hides another.
+  const at = {}, placed = [];
+  for (const n of [...d.nodes].sort((p, q) => p.id - q.id)) {
+    let [x, y] = pt(rad(n.id, size), R);
+    if (placed.some(([px, py]) => Math.hypot(px - x, py - y) < 2 * NR + 3)) [x, y] = pt(rad(n.id, size), R - 2 * NR - 8);
+    placed.push([x, y]); at[n.id] = [x, y];
+  }
+  const labels = [];
   for (const n of d.nodes) {
-    const a = rad(n.id, size), [x, y] = pt(a, R), [lx, ly] = pt(a, R + NR + 10);
+    const a = rad(n.id, size), [x, y] = at[n.id], [lx, ly] = pt(a, R + NR + 10);
     const lift = 16 * Math.sin(a), on = hi.has(n.id), owner = d.key && d.key.owner === n.id;
     const stroke = !n.alive ? RED : on ? BLUE : "#111", fill = !n.alive ? "#fde6ee" : on ? BLUE : "#fff";
     const ink = !n.alive ? RED : on ? "#fff" : "#111";
@@ -236,8 +244,22 @@ function draw(d) {
     let l1 = ":" + n.port, l2 = "", col = "#444";
     if (!n.alive) { l2 = "crashed"; col = RED; }
     else { l2 = `${n.items.primary} primary · ${n.items.replica} replica`; if (on) l1 += owner ? " · owner" : " · replica"; }
-    s += `<text x="${f(lx)}" y="${f(ly - 3 - lift)}" text-anchor="${side(a)}" font-size="12.5" fill="${on ? BLUE : col}" font-weight="${on ? 650 : 400}">${esc(l1)}</text>
-      <text x="${f(lx)}" y="${f(ly + 12 - lift)}" text-anchor="${side(a)}" font-size="12.5" fill="${col}">${esc(l2)}</text>`;
+    labels.push({x, y, lx, ly: ly - lift, y0: ly - lift, anchor: side(a), l1, l2, c1: on ? BLUE : col, c2: col, bold: on});
+  }
+  // Nodes with close ids get labels in the same place: move them apart, top to bottom,
+  // and join a moved label to its node with a thin line.
+  labels.sort((p, q) => p.ly - q.ly);
+  for (let i = 0; i < labels.length; i++)
+    for (let j = 0; j < i; j++) {
+      const p = labels[j], q = labels[i];
+      if (p.anchor === q.anchor && Math.abs(p.lx - q.lx) < 150 && q.ly - p.ly < LABEL_H) q.ly = p.ly + LABEL_H;
+    }
+  for (const b of labels) {
+    const dx = b.lx - b.x, dy = b.ly - 14 - b.y, len = Math.hypot(dx, dy);
+    if ((b.ly - b.y0 > 4 || len > 2 * NR + 30) && len > NR)   // from the circle's edge to the label
+      s += `<line x1="${f(b.x + dx / len * NR)}" y1="${f(b.y + dy / len * NR)}" x2="${f(b.lx)}" y2="${f(b.ly - 14)}" stroke="${GREY}" stroke-width="1"/>`;
+    s += `<text x="${f(b.lx)}" y="${f(b.ly - 3)}" text-anchor="${b.anchor}" font-size="12.5" fill="${b.c1}" font-weight="${b.bold ? 650 : 400}">${esc(b.l1)}</text>
+      <text x="${f(b.lx)}" y="${f(b.ly + 12)}" text-anchor="${b.anchor}" font-size="12.5" fill="${b.c2}">${esc(b.l2)}</text>`;
   }
   svg.innerHTML = s;
   const live = d.nodes.filter(n => n.alive).length, dead = d.nodes.length - live;
