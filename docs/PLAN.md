@@ -183,8 +183,8 @@ something the video does not show.
 
 The demo indexes *Frankenstein* (PROTOCOL §13), which is public domain and plain
 text. The application indexes it by paragraph, so a search prints passages of
-the book: about 700 `doc:` keys, about 6,900 `kw:` keys and about 31,000 `ADD`
-calls, an estimated two minutes of indexing on loopback. No value comes near
+the book: 708 `doc:` keys, 6,785 `kw:` keys and 30,737 `ADD` calls, about one
+minute of indexing on loopback. No value comes near
 `MAX_VALUE_BYTES`: the longest paragraph has 2.4 KB and the longest term list
 about 1.5 KB.
 
@@ -289,12 +289,12 @@ this list into a drill.
     commute. Theme 10 covers it.
 11. **How is load balanced?** Consistent hashing gives each node about `K/N`
     keys, with variance; the paper's virtual nodes (its §V-B) reduce it. We did not
-    implement them. In the demo, the book's terms range from about 180 on node 1
-    to about 1,360 on node 178, because node 1's arc is 7 ids wide and node
+    implement them. In the demo, the book's terms range from 180 on node 1
+    to 1,333 on node 178, because node 1's arc is 7 ids wide and node
     178's is 50.
 12. **What does `M = 8` change?** Only the size of the ids. Routing, the number
     of hops and the replication are the same with 160 bits.
-13. **The book has about 6,900 terms and the ring has 256 ids. Do they collide?**
+13. **The book has 6,785 terms and the ring has 256 ids. Do they collide?**
     Yes, about 27 terms per id, and it is harmless: the id only picks the owner,
     and the store is keyed by the full string (§8.1).
 14. **What happens if a crashed node restarts?** It uses the same port thanks to

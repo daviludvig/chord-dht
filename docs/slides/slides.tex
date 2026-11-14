@@ -599,7 +599,7 @@
   \end{columns}
 \end{frame}
 
-% Trilha D, 0,5 min. TODO (#13): trocar as contagens pela saída real de #10.
+% Trilha D, 0,5 min.
 \begin{frame}{Aplicação: índice distribuído de um livro}
   \centering
   \resizebox{\linewidth}{!}{\input{figures/busca_livro.tex}}
@@ -608,7 +608,8 @@
   \raggedright
   \small
   \begin{itemize}
-    \item \textit{Frankenstein}, parágrafo por parágrafo, todo guardado na DHT
+    \item \textit{Frankenstein}, parágrafo por parágrafo, todo guardado na DHT: 708
+          parágrafos e 6.785 termos, indexados em cerca de 1 minuto
     \item \op{doc:<id>}: o texto do parágrafo. \op{kw:<termo>}: a lista de parágrafos com o termo
     \item A DHT só acha chaves exatas; a busca por palavra é construída por cima, um uso
           previsto para o Chord~\cite{stoica2003chord}
@@ -632,7 +633,7 @@
   \begin{columns}[T]
     \begin{column}{0.47\textwidth}
       \passo{1} O anel sobe: 8 processos\\[0.2em]
-      \passo{2} O livro é indexado, com 3 cópias\\[0.2em]
+      \passo{2} O livro é indexado: 708 parágrafos\\[0.2em]
       \passo{3} A busca \op{1 → 178 → 233}\\[0.2em]
       \passo{4} \op{search}: os nós 128 e 178 respondem
     \end{column}
@@ -645,13 +646,13 @@
   \end{columns}
 \end{frame}
 
-% Trilha D, 0,25 min. TODO (#10): conferir os termos por nó com a saída real.
+% Trilha D, 0,25 min.
 \begin{frame}{Limitações}
   \begin{itemize}
     \item \textbf{Partição de rede:} cada lado pode virar um anel~\cite{stoica2003chord}
     \item \textbf{Consistência eventual:} durante um reparo, a leitura pode ver uma versão antiga
     \item \textbf{Carga desigual:} sem nós virtuais~\cite{stoica2003chord}; no livro, o nó 1
-          guarda cerca de 180 termos e o 178, cerca de 1.360, porque o arco do 1 tem 7 ids e o do 178, 50
+          guarda 180 termos e o 178, 1.333, porque o arco do 1 tem 7 ids e o do 178, 50
     \item \textbf{Manutenção do anel:} a original não é correta em todo padrão de
           falhas~\cite{zave2012lightweight}; há uma versão corrigida~\cite{zave2017reasoning}, que
           não implementamos
