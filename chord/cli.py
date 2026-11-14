@@ -32,6 +32,15 @@ def _ids(nodes) -> str:
     return " ".join(str(n["id"]) for n in nodes) or "-"
 
 
+def _distinct(nodes) -> list:
+    """The non-null entries in order, each id once: a finger table reads 41 85 178."""
+    out = []
+    for n in nodes:
+        if n and n["id"] not in [m["id"] for m in out]:
+            out.append(n)
+    return out
+
+
 def _cmd_lookup(client, args) -> int:
     successors, path = client.lookup(args.key)
     owner = successors[0]
@@ -74,11 +83,11 @@ def _cmd_ring(client, args) -> int:
     if walk["complete"]:  # a closed ring reads best from its lowest id
         low = min(range(len(nodes)), key=lambda i: nodes[i]["node"]["id"])
         nodes = nodes[low:] + nodes[:low]
-    print(f"{'id':>3}  {'address':<21} {'pred':>4}  {'successors':<14} {'primary':>7} {'replica':>7}")
+    print(f"{'id':>3}  {'address':<21} {'pred':>4}  {'fingers':<14} {'primary':>7} {'replica':>7}")
     for st in nodes:
         me, pred = st["node"], st["predecessor"]
         print(f"{me['id']:>3}  {me['host'] + ':' + str(me['port']):<21} "
-              f"{pred['id'] if pred else '-':>4}  {_ids(st['successors']):<14} "
+              f"{pred['id'] if pred else '-':>4}  {_ids(_distinct(st['fingers'])):<14} "
               f"{st['items']['primary']:>7} {st['items']['replica']:>7}")
     if walk["complete"]:
         print(f"{len(nodes)} nodes, back at n{walk['nodes'][0]['node']['id']}")
