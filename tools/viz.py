@@ -70,8 +70,8 @@ def key_info(name: str, live_ids: list[int]) -> dict:
 def snapshot(bootstrap: tuple[str, int], extra_ports: list[int] | None = None, key: str | None = None,
              timeout: float = RPC_TIMEOUT) -> dict:
     host = bootstrap[0]
-    to_ask = {bootstrap} | {(host, p) for p in (extra_ports or [])}
-    listed = set(to_ask)
+    listed = {(host, p) for p in (extra_ports or [])}
+    to_ask = {bootstrap} | listed
     states: dict[tuple[str, int], dict] = {}
     unanswered: set[tuple[str, int]] = set()
     with ThreadPoolExecutor(max_workers=16) as pool:
