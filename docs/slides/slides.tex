@@ -666,11 +666,20 @@
 \end{frame}
 
 % Reserva: só se o vídeo não abrir. Ficam depois das referências, fora do tempo da fala.
-% TODO (#11): as duas capturas do visualizador, antes e depois da queda.
 \begin{frame}{Reserva: o anel antes e depois da queda}
   \centering
-  \vspace{3em}
-  \textit{Capturas do visualizador (\#11): antes e depois de o nó 128 cair}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{figures/viz-antes.png}\\[0.2em]
+      \footnotesize Antes: 128 é o dono de \op{kw:curiosity}; 178 e 191 têm cópias
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{figures/viz-depois.png}\\[0.2em]
+      \footnotesize Depois: 128 caiu; 178 é o dono, e 191 e 233 têm cópias
+    \end{column}
+  \end{columns}
 \end{frame}
 
 \end{document}
