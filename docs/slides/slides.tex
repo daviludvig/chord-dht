@@ -648,14 +648,13 @@
 
 % Trilha D, 0,25 min.
 \begin{frame}{Limitações}
+  \vspace{1em}
   \begin{itemize}
-    \item \textbf{Partição de rede:} cada lado pode virar um anel~\cite{stoica2003chord}
-    \item \textbf{Consistência eventual:} durante um reparo, a leitura pode ver uma versão antiga
-    \item \textbf{Carga desigual:} sem nós virtuais~\cite{stoica2003chord}; no livro, o nó 1
-          guarda 180 termos e o 178, 1.333, porque o arco do 1 tem 7 ids e o do 178, 50
-    \item \textbf{Manutenção do anel:} a original não é correta em todo padrão de
-          falhas~\cite{zave2012lightweight}; há uma versão corrigida~\cite{zave2017reasoning}, que
-          não implementamos
+    \setlength{\itemsep}{1em}
+    \item Se a rede se divide, cada lado vira um anel separado
+    \item Logo depois de uma falha, uma leitura pode ver uma versão antiga
+    \item Alguns nós guardam bem mais que outros: no livro, o 178 tem 7 vezes mais termos que o 1
+    \item O Chord original tem casos raros em que o anel quebra~\cite{zave2012lightweight}
   \end{itemize}
 \end{frame}
 
