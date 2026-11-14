@@ -168,7 +168,7 @@ input { font:inherit; padding:4px 8px; border:1px solid var(--grey); border-radi
 button { font:inherit; padding:4px 10px; border:1px solid var(--grey); border-radius:6px; background:#f4f4f4; cursor:pointer; }
 #status { width:100%; max-width:860px; padding:4px 16px 0; min-height:24px; font-size:14px; }
 #status.ok { color:var(--green); } #status.bad { color:var(--red); }
-svg { width:100%; max-width:860px; height:auto; }
+svg { width:100%; max-width:1060px; height:auto; }  /* room for the labels left and right of the ring */
 .legend { display:flex; flex-wrap:wrap; gap:6px 18px; padding:0 16px 16px; font-size:13px; max-width:860px; }
 .legend i { display:inline-block; width:12px; height:12px; border-radius:50%; margin-right:5px; vertical-align:-1px; border:2px solid var(--ink); }
 text { font-family:system-ui, sans-serif; }
@@ -176,7 +176,7 @@ text { font-family:system-ui, sans-serif; }
 <header><h1>Chord ring</h1>
 <form id="f"><label for="k">key</label><input id="k" placeholder="kw:curiosity" autocomplete="off"><button>mark</button></form></header>
 <div id="status"></div>
-<svg id="svg" viewBox="0 0 800 720" role="img" aria-label="The Chord ring"></svg>
+<svg id="svg" viewBox="-130 0 1060 720" role="img" aria-label="The Chord ring"></svg>
 <div class="legend">
 <span><i style="background:#fff"></i>live node</span>
 <span><i style="border-color:var(--red);background:#fde6ee"></i>crashed (does not answer)</span>
