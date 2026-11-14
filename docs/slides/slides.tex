@@ -1,7 +1,4 @@
 % Seminário do Trabalho 2 de INE5418: Chord, busca e replicação em redes P2P.
-% Mesmo estilo dos slides da proposta do bobcat: Beamer padrão com o esquema
-% de cores seahorse e passos numerados nas figuras.
-% Cada frame indica a trilha que o apresenta (docs/PLAN.md, "The talk").
 \documentclass{beamer}
 
 \usetheme{default}
@@ -51,7 +48,6 @@
   \titlepage
 \end{frame}
 
-% Trilha C, 0,25 min.
 \begin{frame}{A pergunta}
   \centering
   \resizebox{0.85\linewidth}{!}{\input{figures/pergunta.tex}}
@@ -65,7 +61,6 @@
   Nenhum computador tem o livro inteiro, nem sabe onde está cada parte
 \end{frame}
 
-% Trilha C, 0,25 min.
 \begin{frame}{O problema: onde está o dado?}
   \begin{columns}[T]
     \begin{column}{0.55\textwidth}
@@ -85,7 +80,6 @@
   \end{columns}
 \end{frame}
 
-% Trilha C, 0,25 min.
 \begin{frame}{Resposta 1: um índice central}
   \centering
   \resizebox{0.9\linewidth}{!}{\input{figures/central.tex}}
@@ -101,7 +95,6 @@
   \end{itemize}
 \end{frame}
 
-% Trilha C, 0,25 min.
 \begin{frame}{Resposta 2: inundar a rede}
   \begin{columns}[T]
     \begin{column}{0.5\textwidth}
@@ -122,7 +115,6 @@
   \end{columns}
 \end{frame}
 
-% Trilha C, 0,5 min.
 \begin{frame}{Resposta 3: tabela hash distribuída (DHT)}
   \begin{columns}[T]
     \begin{column}{0.52\textwidth}
@@ -142,7 +134,6 @@
   \end{columns}
 \end{frame}
 
-% Trilha A, 0,25 min.
 \begin{frame}{Chord: uma DHT em anel}
   \begin{columns}[T]
     \begin{column}{0.48\textwidth}
@@ -162,7 +153,6 @@
   \end{columns}
 \end{frame}
 
-% Trilha A, 0,25 min.
 \begin{frame}{Como ler as figuras}
   \begin{columns}[T]
     \begin{column}{0.44\textwidth}
@@ -192,7 +182,6 @@
   \end{columns}
 \end{frame}
 
-% Trilha A, 0,25 min.
 \begin{frame}{Um lugar no anel para nós e chaves}
   \begin{columns}[T]
     \begin{column}{0.5\textwidth}
@@ -222,7 +211,6 @@
   \end{columns}
 \end{frame}
 
-% Trilha A, 0,5 min.
 \begin{frame}{Hashing consistente: quem guarda cada chave}
   \begin{columns}[T]
     \begin{column}{0.5\textwidth}
@@ -240,7 +228,6 @@
   \end{columns}
 \end{frame}
 
-% Trilha A, 0,25 min.
 \begin{frame}{Só com sucessores, a busca é lenta}
   \begin{columns}[T]
     \begin{column}{0.5\textwidth}
@@ -261,7 +248,6 @@
   \end{columns}
 \end{frame}
 
-% Trilha A, 0,5 min.
 \begin{frame}{O que é a finger table}
   \begin{columns}[T]
     \begin{column}{0.56\textwidth}
@@ -297,7 +283,6 @@
   \end{columns}
 \end{frame}
 
-% Trilha A, 0,5 min.
 \begin{frame}{Busca com a finger table}
   \begin{columns}[T]
     \begin{column}{0.5\textwidth}
@@ -330,7 +315,6 @@
   \end{columns}
 \end{frame}
 
-% Trilha A, 0,25 min.
 \begin{frame}{Por que a busca é rápida}
   \centering
   \resizebox{0.8\linewidth}{!}{\input{figures/metade.tex}}
@@ -364,7 +348,6 @@
   em 200 buscas
 \end{frame}
 
-% Trilha A, 0,5 min.
 \begin{frame}{Entrada no anel}
   \begin{columns}[T]
     \begin{column}{0.52\textwidth}
@@ -394,7 +377,6 @@
   \end{columns}
 \end{frame}
 
-% Trilha A, 0,25 min.
 \begin{frame}{Tarefas periódicas}
   \centering
   \resizebox{0.62\linewidth}{!}{\input{figures/tarefas.tex}}
@@ -415,7 +397,6 @@
   Só os sucessores garantem a correção; os fingers apenas aceleram~\cite{stoica2003chord}
 \end{frame}
 
-% Trilha B, 0,5 min.
 \begin{frame}{Falhas e replicação no Chord}
   \begin{columns}[T]
     \begin{column}{0.5\textwidth}
@@ -441,7 +422,6 @@
   \end{columns}
 \end{frame}
 
-% Trilha C, 0,25 min.
 \begin{frame}{Nossa implementação: dentro de um nó}
   \centering
   \resizebox{\linewidth}{!}{\input{figures/processo.tex}}
@@ -452,7 +432,6 @@
   do outro, para evitar impasse
 \end{frame}
 
-% Trilha C, 0,25 min.
 \begin{frame}{Nossa implementação: o cenário}
   \begin{columns}[T]
     \begin{column}{0.54\textwidth}
@@ -486,7 +465,6 @@
   \end{columns}
 \end{frame}
 
-% Trilha C, 0,25 min.
 \begin{frame}{Nossa implementação: achar o dono}
   \centering
   \resizebox{\linewidth}{!}{\input{figures/outro.tex}}
@@ -497,7 +475,6 @@
   JSON resumido: cada resposta também leva \op{"ok":true}, e cada nó, seu host e sua porta.
 \end{frame}
 
-% Trilha C, 0,25 min.
 \begin{frame}{Nossa implementação: pegar o dado}
   \centering
   \resizebox{\linewidth}{!}{\input{figures/consulta.tex}}
@@ -508,7 +485,6 @@
   Cada mensagem é um objeto JSON em uma linha, sobre TCP. Os ids dos parágrafos estão simplificados.
 \end{frame}
 
-% Trilha B, 0,5 min.
 \begin{frame}{Nossa replicação}
   \begin{columns}[T]
     \begin{column}{0.5\textwidth}
@@ -535,7 +511,6 @@
   \end{columns}
 \end{frame}
 
-% Trilha B, 0,75 min.
 \begin{frame}{Quando o dono falha}
   \begin{columns}[T]
     \begin{column}{0.48\textwidth}
@@ -562,8 +537,6 @@
   \end{columns}
 \end{frame}
 
-% Trilha B, 0,75 min. TODO (#13): conferir os nomes das classes de falha na
-% aula 20 (Modelos de Sistema) e usar os mesmos termos.
 \begin{frame}{Modelo de falhas e garantias}
   \begin{columns}[T]
     \begin{column}{0.5\textwidth}
@@ -599,7 +572,6 @@
   \end{columns}
 \end{frame}
 
-% Trilha D, 0,5 min.
 \begin{frame}{Aplicação: índice distribuído de um livro}
   \centering
   \resizebox{\linewidth}{!}{\input{figures/busca_livro.tex}}
@@ -616,7 +588,6 @@
   \end{itemize}
 \end{frame}
 
-% Trilha D, 2 min de vídeo. O roteiro está em docs/DEMO.md. TODO (#14): vídeo final.
 \begin{frame}{Demonstração}
   \centering
   \vspace{2em}
@@ -643,7 +614,6 @@
   \end{columns}
 \end{frame}
 
-% Trilha D, 0,25 min.
 \begin{frame}{Limitações}
   \vspace{1em}
   \begin{itemize}
