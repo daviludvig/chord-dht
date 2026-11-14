@@ -634,14 +634,11 @@
     \begin{column}{0.47\textwidth}
       \passo{1} O anel sobe: 8 processos\\[0.2em]
       \passo{2} O livro é indexado: 708 parágrafos\\[0.2em]
-      \passo{3} A busca \op{1 → 178 → 233}\\[0.2em]
-      \passo{4} \op{search}: os nós 128 e 178 respondem
+      \passo{3} \op{search}: os nós 128 e 178 respondem
     \end{column}
     \begin{column}{0.47\textwidth}
-      \passofalha{5} O nó 128 é derrubado (\op{kill})\\[0.2em]
-      \passo{6} Os logs: \op{FAIL}, \op{SUCC}, \op{PRED}, \op{REPL}\\[0.2em]
-      \passonovo{7} A mesma busca responde na hora\\[0.2em]
-      \passonovo{8} Cópias agora em 178, 191 e 233
+      \passofalha{4} O nó 128 cai, e o anel se repara\\[0.2em]
+      \passonovo{5} A mesma busca responde; cópias em 178, 191 e 233
     \end{column}
   \end{columns}
 \end{frame}
@@ -662,23 +659,6 @@
   \scriptsize
   \bibliographystyle{plain}
   \bibliography{refs}
-\end{frame}
-
-% Reserva: só se o vídeo não abrir. Ficam depois das referências, fora do tempo da fala.
-\begin{frame}{Reserva: o anel antes e depois da queda}
-  \centering
-  \begin{columns}[T]
-    \begin{column}{0.48\textwidth}
-      \centering
-      \includegraphics[width=\linewidth]{figures/viz-antes.png}\\[0.2em]
-      \footnotesize Antes: 128 é o dono de \op{kw:curiosity}; 178 e 191 têm cópias
-    \end{column}
-    \begin{column}{0.48\textwidth}
-      \centering
-      \includegraphics[width=\linewidth]{figures/viz-depois.png}\\[0.2em]
-      \footnotesize Depois: 128 caiu; 178 é o dono, e 191 e 233 têm cópias
-    \end{column}
-  \end{columns}
 \end{frame}
 
 \end{document}
