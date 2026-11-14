@@ -39,7 +39,9 @@ share a ring.
 | `REPLICATE_INTERVAL`  | `5.0` s      | Periodic safety net; neighbour changes trigger a push at once (§8.7). |
 | `RPC_TIMEOUT`         | `0.5` s      | Node-to-node connect plus reply. Loopback and LAN round trips are far below 1 ms. |
 | `CLIENT_TIMEOUT`      | `5.0` s      | Client-to-node. A `FIND_SUCCESSOR` may need several RPCs with fallbacks (§6.2). |
-| `CLIENT_RETRIES`      | `5`          | Attempts per client operation, with backoff 0.5, 1, 2, 2, 2 s (§9). |
+| `CLIENT_RETRIES`      | `5`          | Attempts per client operation, waiting `BACKOFF` between them (§9). |
+| `BACKOFF`             | `(0.5, 1, 2, 2, 2)` s | The client's wait before each new attempt (§9).          |
+| `RETRYABLE`           | `NOT_RESPONSIBLE`, `UNAVAILABLE` | Error codes the client retries; any other error is final (§9). |
 | `LOOKUP_CANDIDATES`   | `3`          | Next-hop alternatives returned by one `LOOKUP_STEP` (§6.1).       |
 | `MAX_LOOKUP_RPCS`     | `32`         | Upper bound on `LOOKUP_STEP` calls in one lookup, fallbacks included. |
 | `MAX_LINE_BYTES`      | `1048576`    | 1 MiB per message, newline included (§3.1).                       |
@@ -658,9 +660,10 @@ application. It holds a list of bootstrap addresses and tries them in order
 until one answers.
 
 - **Lookup:** `FIND_SUCCESSOR(chord_hash(key))` at a bootstrap node.
-- **`put` / `add`:** look up, then send to `successors[0]`. On `NOT_RESPONSIBLE`
-  or a failed call, wait for the next backoff delay, look up again and resend,
-  up to `CLIENT_RETRIES` attempts. Report the `replicas` count to the caller.
+- **`put` / `add`:** look up, then send to `successors[0]`. On an error in
+  `RETRYABLE` (`NOT_RESPONSIBLE`, or `UNAVAILABLE` from a lookup) or a failed
+  call, wait for the next `BACKOFF` delay, look up again and resend, up to
+  `CLIENT_RETRIES` attempts. Report the `replicas` count to the caller.
 - **`get`:** look up, then send `GET` to every node of the replica set
   (`successors[:R]`). Return the answer with the highest version, together with
   what each replica answered. `found` is false only if no replica has the key.
