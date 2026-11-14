@@ -29,3 +29,12 @@ python3 -m app.library search curiosity fire
 
 python3 scripts/ring.py down
 ```
+
+Each process can also be started by hand:
+
+```sh
+python3 -m chord.node --port 7400                         # a single node creates a ring
+python3 -m chord.node --port 7401 --join 127.0.0.1:7400   # another node joins it
+
+python3 -m tools.viz                                       # the ring in a browser: http://localhost:8080/
+```
