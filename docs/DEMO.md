@@ -10,12 +10,12 @@ can connect what is on the screen to what the talk has just explained.
 | Step | On screen | Frame |
 | ---- | --------- | ----- |
 | 1 | The ring starts, `cli ring`, `JOIN` lines; the visualizer draws it | Hashing, Entrada |
-| 2 | The book is indexed, with `replicas=3` | Nossa replicação |
+| 2 | The book is indexed: 708 paragraphs, 6,785 terms, 30,737 `ADD` calls in about a minute | Aplicação |
 | 3 | A lookup from node 1 shows the path `1 → 178 → 233` and owner 250 | Busca |
 | 4 | `search curiosity fire` asks nodes 128 and 178 | Aplicação |
 | 5 | Node 128 is killed and turns red on the visualizer | Falha, marker 2 |
 | 6 | `FAIL` and `SUCC` on node 85; `PRED` and `REPL` on node 178 | Falha, markers 3, 4 and 5 |
-| 7 | The same search answers at once, from 178 and 191 | Falha, marker 6 |
+| 7 | The same search answers at once, with the same 3 passages; node 178, the new owner, answers both terms | Falha, marker 6 |
 | 8 | `get` lists the replica set of `kw:curiosity`, now `{178, 191, 233}` | Falha, marker 5 |
 
 ## Commands
@@ -56,9 +56,7 @@ python3 scripts/ring.py down
 Step 3 needs the `--node` flag. The default bootstrap, port 7400, is node 250, so
 the path would not start at node 1 and would not match the slide.
 
-Steps 3, 5 and 6 already run in the terminal: the ring, the fingers, the replication and the
-crash repair are in (#5 to #8). Steps 1, 7 and 8 need `cli ring` and the
-per-replica `get` of #9, steps 2, 4 and 7 the application of #10, and steps 1
-and 5 the visualizer of #11, so the
-script has not been run end to end. #14 adds the expected output of each step,
-from the evidence of #12, and checks them on the machine that records the video.
+Every step has run once end to end, on a fresh ring, with the output the frames
+expect: `search curiosity fire` finds 14 and 19 passages and 3 in both, and after
+the kill `get kw:curiosity` lists 178, 191 and 233. #14 adds the expected output
+of each step and checks them again on the machine that records the video.
